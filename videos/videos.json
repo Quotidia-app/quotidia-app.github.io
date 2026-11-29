@@ -25,6 +25,26 @@
       "url": "https://quotidia-app.github.io/videos/cartes/monopoly-origine.mp4",
       "titre": "Le Monopoly a été inventé contre les propriétaires",
       "duree_s": 44
+    },
+    "chimborazo-plus-haut": {
+      "url": "https://quotidia-app.github.io/videos/cartes/chimborazo-plus-haut.mp4",
+      "titre": "Plus loin que l'Everest : le Chimborazo",
+      "duree_s": 36
+    },
+    "habitude-66-jours": {
+      "url": "https://quotidia-app.github.io/videos/cartes/habitude-66-jours.mp4",
+      "titre": "21 jours pour une habitude ? Plutôt 66",
+      "duree_s": 43
+    },
+    "avoir-de-la-conversation": {
+      "url": "https://quotidia-app.github.io/videos/cartes/avoir-de-la-conversation.mp4",
+      "titre": "Le secret pour avoir de la conversation",
+      "duree_s": 41
+    },
+    "sacre-napoleon-tableau": {
+      "url": "https://quotidia-app.github.io/videos/cartes/sacre-napoleon-tableau.mp4",
+      "titre": "Napoléon s'est couronné tout seul",
+      "duree_s": 34
     }
   },
   "dossiers": {
@@ -53,6 +73,20 @@
           "the-a-la-menthe-maghreb",
           "cafe-arabe-generosite",
           "omotenashi-japon"
+        ]
+      }
+    ],
+    "tes-droits": [
+      {
+        "id": "tes-droits-1",
+        "url": "https://quotidia-app.github.io/videos/dossiers/tes-droits-1.mp4",
+        "titre": "4 réflexes qui te font récupérer ton argent",
+        "duree_s": 101,
+        "cartes": [
+          "garantie-legale-2-ans",
+          "retractation-14-jours",
+          "prelevement-sepa-8-semaines",
+          "vol-retard-indemnisation"
         ]
       }
     ]
