@@ -1,27 +1,45 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quotidia — Un peu de culture, chaque jour</title><style>
-  :root { --bg:#F5F3EE; --ink:#172A3A; --muted:#5b6670; --accent:#557C72; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#172A3A; --ink:#F5F3EE; --muted:#b7c0c7; --accent:#7FA79C; } }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
-  h1 { font-size:1.7rem; margin:0 0 4px; }
-  h2 { font-size:1.15rem; margin:32px 0 8px; color:var(--accent); }
-  p, li { margin:6px 0; }
-  .date { color:var(--muted); margin-bottom:24px; }
-  a { color:var(--accent); }
-  table { border-collapse:collapse; width:100%; font-size:.95rem; }
-  th, td { text-align:left; padding:8px; border-bottom:1px solid rgba(127,127,127,.3); vertical-align:top; }
+<title>Quotidia — Des histoires vraies, 3 minutes par jour</title>
+<meta name="description" content="Quotidia : le saviez-vous ? 3 anecdotes de culture générale par jour, des histoires vraies et vérifiées, un quiz pour retenir. Gratuite, l'essentiel le restera toujours.">
+<meta property="og:title" content="Quotidia — Des histoires vraies, 3 minutes par jour">
+<meta property="og:description" content="Culture générale : 3 histoires vraies par jour + un quiz. Gratuite, sans compte.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root { --nuit:#172A3A; --or:#D9A66B; --creme:#F5F3EE; --muted:#b7c0c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(120% 80% at 50% 0%, #22405A 0%, var(--nuit) 60%); color:var(--creme); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; min-height:100vh; }
+  main { max-width:680px; margin:0 auto; padding:48px 16px 64px; }
+  .logo { font-family:"DM Serif Display",Georgia,serif; font-size:1.2rem; letter-spacing:.04em; color:var(--or); }
+  h1 { font-family:"DM Serif Display",Georgia,serif; font-weight:400; font-size:clamp(2rem,7vw,3rem); line-height:1.1; margin:24px 0 12px; }
+  h1 em { font-style:normal; color:var(--or); }
+  .lead { font-size:1.1rem; color:var(--muted); margin:0 0 28px; }
+  .badge { display:inline-block; padding:12px 20px; border-radius:999px; background:var(--or); color:var(--nuit); font-weight:600; }
+  .note { font-size:.9rem; color:var(--muted); margin-top:10px; }
+  ul.pts { list-style:none; padding:0; margin:40px 0; display:grid; gap:14px; }
+  ul.pts li { background:rgba(255,255,255,.05); border:1px solid rgba(217,166,107,.25); border-radius:16px; padding:16px 18px; }
+  ul.pts b { display:block; font-family:"DM Serif Display",Georgia,serif; font-weight:400; font-size:1.15rem; color:var(--or); }
+  h2 { font-size:1rem; margin:36px 0 8px; color:var(--or); text-transform:uppercase; letter-spacing:.08em; }
+  a { color:var(--or); }
+  footer { margin-top:48px; font-size:.9rem; color:var(--muted); }
 </style></head><body><main>
-<h1>Quotidia</h1>
-<p class="date">Un peu de culture, chaque jour.</p>
-<p>Chaque jour, 3 cartes courtes et vérifiées pour découvrir l'histoire, les sciences, la psychologie, les cultures du monde, tes droits et bien plus, avec un quiz rapide et ta série à tenir.</p>
-<p><strong>Bientôt sur Android.</strong></p>
+<div class="logo">QUOTIDIA</div>
+<h1>Le saviez-vous ?<br><em>Des histoires vraies, 3 minutes par jour.</em></h1>
+<p class="lead">Chaque jour, 3 anecdotes de culture générale — histoire, sciences, psychologie, géographie, tes droits — racontées comme des histoires, pas comme des listes. Puis un petit quiz pour retenir.</p>
+<span class="badge">Bientôt sur Google Play</span>
+<p class="note">Gratuite, sans compte. L'essentiel le restera toujours.</p>
+<ul class="pts">
+<li><b>Des histoires vraies</b>Chaque carte est vérifiée et sourcée. Pas de « top 10 », de vraies histoires qu'on a envie de raconter.</li>
+<li><b>3 minutes par jour</b>Trois cartes, un quiz, ta série à tenir. Un peu de culture, chaque jour, sans y passer des heures.</li>
+<li><b>Ta collection de cartes</b>Chaque carte lue rejoint ta collection. Partage tes préférées en image ou défie un ami au quiz.</li>
+<li><b>Plusieurs langues</b>Français, English, Español, Português, Deutsch.</li>
+<li><b>Quotidia+ (optionnel)</b>Pour aller plus loin : cartes bonus illimitées, révision intelligente, série protégée, sans pub.</li>
+</ul>
 <h2>Liens utiles</h2>
 <ul>
 <li><a href="confidentialite/">Politique de confidentialité</a></li>
 <li><a href="suppression-compte/">Supprimer ton compte et tes données</a></li>
 </ul>
-<h2>Contact</h2>
-<p>quotidiaappcontact@gmail.com</p>
+<footer>Contact : quotidiaappcontact@gmail.com</footer>
 </main></body></html>
