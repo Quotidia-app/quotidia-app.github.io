@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un ami te défie sur Quotidia</title>
+<meta property="og:title" content="⚡ Un ami te défie sur Quotidia">
+<meta property="og:description" content="Même carte, même quiz : fais-tu mieux ? Gratuit, 3 minutes par jour.">
+<style>
+  :root { --nuit:#172A3A; --or:#D9A66B; --creme:#FBF3E4; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--nuit); color:var(--creme); font-family:system-ui, -apple-system, sans-serif; }
+  main { max-width:420px; padding:32px 20px; text-align:center; }
+  h1 { font-family: Georgia, serif; font-weight:400; font-size:30px; margin:12px 0; }
+  p { opacity:.85; line-height:1.5; }
+  .score { font-size:44px; color:var(--or); font-family:Georgia, serif; margin:8px 0; }
+  a.btn { display:block; margin:14px 0; padding:15px; border-radius:999px; background:var(--or); color:var(--nuit); font-weight:800; text-decoration:none; }
+  a.lien { color:var(--or); }
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:52px">⚡</div>
+  <h1 id="titre">Un ami te défie !</h1>
+  <div class="score" id="score"></div>
+  <p>Même carte, même quiz. Fais-tu mieux ?</p>
+  <a class="btn" id="ouvrir" href="#">Relever le défi dans Quotidia</a>
+  <p>Pas encore l'appli ? <a class="lien" id="store" href="https://play.google.com/store/apps/details?id=com.lkstudio.quotidia">Télécharger Quotidia (gratuit)</a>, puis rouvre ce lien.</p>
+</main>
+<script>
+  // Page du site quotidia-app.github.io/duel/ : ouvre l'appli sur le duel (quotidia://duel?...).
+  // Aucun serveur : tout est dans le lien (carte, score, pseudo filtré par l'appli).
+  var q = new URLSearchParams(location.search);
+  var p = (q.get('p') || '').replace(/[^\p{L}\p{N} '\-]/gu, '').slice(0, 16);
+  var s = parseInt(q.get('s') || '0', 10), t = parseInt(q.get('t') || '0', 10);
+  if (p) document.getElementById('titre').textContent = p + ' te défie !';
+  if (t) document.getElementById('score').textContent = s + '/' + t;
+  var params = location.search.replace(/^\?/, '');
+  var app = 'quotidia://duel?' + params;
+  var android = /android/i.test(navigator.userAgent);
+  var lien = android
+    ? 'intent://duel?' + params + '#Intent;scheme=quotidia;package=com.lkstudio.quotidia;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.lkstudio.quotidia') + ';end'
+    : app;
+  document.getElementById('ouvrir').href = lien;
+</script>
+</body>
+</html>
