@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejoins ma ligue Quotidia</title>
+<meta property="og:title" content="🏆 Rejoins ma ligue Quotidia">
+<meta property="og:description" content="Un petit classement entre amis, remis à zéro chaque lundi. Gratuit, sans compte.">
+<style>
+  :root { --nuit:#172A3A; --or:#D9A66B; --creme:#FBF3E4; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--nuit); color:var(--creme); font-family:system-ui, -apple-system, sans-serif; }
+  main { max-width:420px; padding:32px 20px; text-align:center; }
+  h1 { font-family: Georgia, serif; font-weight:400; font-size:30px; margin:12px 0; }
+  p { opacity:.85; line-height:1.5; }
+  .code { font-size:40px; letter-spacing:6px; color:var(--or); font-family:Georgia, serif; margin:8px 0; }
+  a.btn { display:block; margin:14px 0; padding:15px; border-radius:999px; background:var(--or); color:var(--nuit); font-weight:800; text-decoration:none; }
+  a.lien { color:var(--or); }
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:52px">🏆</div>
+  <h1>Rejoins ma ligue Quotidia</h1>
+  <div class="code" id="code"></div>
+  <p>Un petit classement entre amis, remis à zéro chaque lundi. Pas de compte : juste un pseudo.</p>
+  <a class="btn" id="ouvrir" href="#">Rejoindre dans Quotidia</a>
+  <p>Pas encore l'appli ? <a class="lien" href="https://play.google.com/store/apps/details?id=com.lkstudio.quotidia">Télécharger Quotidia (gratuit)</a>, puis rouvre ce lien ou entre le code dans Profil › Ligue de la semaine.</p>
+</main>
+<script>
+  // Page quotidia-app.github.io/ligue/?code=K7P2QX : ouvre l'appli sur la ligue (quotidia://ligue?code=…).
+  var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  document.getElementById('code').textContent = code;
+  var q = code ? 'code=' + code : '';
+  var android = /android/i.test(navigator.userAgent);
+  document.getElementById('ouvrir').href = android
+    ? 'intent://ligue?' + q + '#Intent;scheme=quotidia;package=com.lkstudio.quotidia;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.lkstudio.quotidia') + ';end'
+    : 'quotidia://ligue?' + q;
+</script>
+</body>
+</html>
