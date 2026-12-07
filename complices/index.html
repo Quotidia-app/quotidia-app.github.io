@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Complices — questions et jeux pour couple</title>
+<meta name="description" content="Complices : une question à deux chaque soir, des jeux pour rire ensemble et des conseils courts et sourcés pour votre couple. Gratuit.">
+<style>
+  :root{--bg:#FAF4EE;--ink:#2B1418;--muted:#6b5056;--bord:#4A1622;--or:#D9A657;--card:#FFFFFF}
+  @media(prefers-color-scheme:dark){:root{--bg:#2A0E15;--ink:#F5E9DF;--muted:#cdb7ad;--card:#3a1620}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{background:linear-gradient(160deg,#4A1622,#2A0E15);color:#FAF4EE;padding:56px 20px 64px;text-align:center}
+  .logo{width:72px;height:72px;border-radius:20px;background:#7A1F2E;display:inline-flex;align-items:center;justify-content:center;font-size:34px;color:var(--or);border:1px solid #D9A65766}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:2.4rem;margin:16px 0 6px;color:#FAF4EE}
+  .promesse{color:#E7C07E;font-size:1.15rem;margin:0}
+  main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+  .cartes{display:grid;gap:14px;margin:8px 0 28px}
+  .carte{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 1px 0 #0000000d}
+  .carte b{display:block;margin-bottom:2px}
+  .bientot{display:inline-block;background:var(--bord);color:#FAF4EE;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none}
+  footer{font-size:.9rem;color:var(--muted);text-align:center;padding:24px 20px 40px}
+  footer a{color:inherit}
+  #temoignages{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦</div>
+  <h1>Complices</h1>
+  <p class="promesse">Une question à deux chaque soir.</p>
+</header>
+<main>
+  <p>Complices aide les couples à se parler vraiment, à rire ensemble et à mieux se comprendre, quelques minutes par jour. Gratuit, sans compte obligatoire, et vos réponses restent sur votre téléphone.</p>
+  <div class="cartes">
+    <div class="carte"><b>💬 La question du soir</b>Une question à se poser à deux, pour découvrir ce que l'autre pense vraiment.</div>
+    <div class="carte"><b>🎲 Des jeux de couple</b>« Qui de nous deux ? », « Tu préfères ? », « Me connais-tu ? »… fous rires garantis.</div>
+    <div class="carte"><b>🧭 Parlons-en</b>Des conversations guidées pour aborder les vrais sujets (argent, familles, projets) sans se disputer.</div>
+    <div class="carte"><b>📚 Des conseils sourcés</b>Courts, concrets, tirés de la psychologie du couple.</div>
+  </div>
+  <p style="text-align:center"><span class="bientot">Bientôt sur Google Play</span></p>
+  <section id="temoignages"><h2>Ils en parlent</h2><div id="liste"></div></section>
+</main>
+<footer>
+  Complices · édité par LKStudio (Belgique) · <a href="mailto:complicesappcontact@gmail.com">complicesappcontact@gmail.com</a><br>
+  <a href="confidentialite/">Politique de confidentialité</a> · <a href="suppression-compte/">Supprimer son compte</a>
+</footer>
+<script>
+// « Ils en parlent » : seulement les témoignages ACCEPTÉS (avec accord de publication), lus dans config.json. Vide = section masquée.
+fetch('config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const t=(c.temoignages||[]);if(!t.length)return;
+const l=document.getElementById('liste');t.forEach(x=>{const d=document.createElement('div');d.className='carte';d.style.marginBottom='12px';d.textContent='« '+x.texte+' » — '+x.prenom;l.appendChild(d)});
+document.getElementById('temoignages').style.display='block'}).catch(()=>{});
+</script>
+</body>
+</html>

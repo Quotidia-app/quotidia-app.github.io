@@ -1,0 +1,30 @@
+{
+  "_note": "Réglages lus par l’appli au démarrage (sans nouvelle version). revenuecat = clés PUBLIQUES « Public SDK key ». pubsTest=true pendant le test fermé, false à la sortie. Liens promo : site, puis lien Play Store à la publication.",
+  "revenuecat": {
+    "android": "",
+    "ios": ""
+  },
+  "pubsTest": true,
+  "prix": {
+    "mensuel": "2,99 €",
+    "annuel": "19,99 €"
+  },
+  "parrainage": {
+    "actif": true,
+    "reductionPct": 50,
+    "lien": "",
+    "statsUrl": "",
+    "rappelJours": 4
+  },
+  "promo": {
+    "affermi": {
+      "actif": true,
+      "lien": "https://affermi-app.github.io"
+    },
+    "complices": {
+      "actif": true,
+      "lien": "https://quotidia-app.github.io/complices/"
+    }
+  },
+  "temoignages": []
+}
