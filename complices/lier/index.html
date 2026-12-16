@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relier nos téléphones · Complices</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2A0E15,#4A1622 55%,#2A0E15);color:#FAF4EE;font-family:system-ui,-apple-system,sans-serif}
+main{max-width:420px;padding:32px 24px;text-align:center}
+h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 12px}
+p{line-height:1.5;opacity:.85}
+.code{font-family:Georgia,serif;font-size:30px;letter-spacing:3px;color:#E7C07E;margin:18px 0}
+a.b{display:block;margin:14px 0;padding:14px;border-radius:999px;background:#D9A657;color:#2A0E15;font-weight:700;text-decoration:none}
+a.s{color:#E7C07E}
+</style></head>
+<body><main>
+<div style="font-size:40px">💞</div>
+<h1>Relier nos téléphones</h1>
+<p>Votre partenaire vous invite à relier vos téléphones sur Complices : chacun verra la réponse de l'autre à la question du jour.</p>
+<div class="code" id="code"></div>
+<a class="b" id="ouvrir" href="#">Ouvrir dans Complices</a>
+<p>Pas encore l'appli ? <a class="s" href="https://play.google.com/store/apps/details?id=com.complices.app">Télécharger Complices</a>, puis tapez ce code dans Nous → Relier nos téléphones.</p>
+</main>
+<script>
+var c=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+document.getElementById('code').textContent=c.replace(/(.{4})(?=.)/g,'$1-');
+document.getElementById('ouvrir').href='complices://lier?c='+c;
+</script>
+</body></html>

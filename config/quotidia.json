@@ -1,10 +1,12 @@
 {
-  "_note": "Réglages lus par l’appli au démarrage (sans nouvelle version). revenuecat = clés PUBLIQUES « Public SDK key ». pubsTest=true pendant le test fermé, false à la sortie. Liens promo : site, puis lien Play Store à la publication.",
+  "_note": "Réglages lus par l’appli au démarrage (sans nouvelle version). revenuecat = clés PUBLIQUES « Public SDK key ». pubsTest=true pendant le test fermé, false à la sortie. Liens promo : site, puis lien Play Store à la publication. INTERRUPTEURS : premiumActif (achats, abonnements, dons) et pubsActives (vraies pubs) restent à false à la sortie publique tant que le statut d'étudiant-indépendant n'est pas fait ; les passer à true pour tout ouvrir, sans nouvelle version. En test fermé (pubsTest=true), tout marche en mode test.",
   "revenuecat": {
     "android": "",
     "ios": ""
   },
   "pubsTest": true,
+  "premiumActif": false,
+  "pubsActives": false,
   "prix": {
     "mensuel": "2,99 €",
     "annuel": "19,99 €"
