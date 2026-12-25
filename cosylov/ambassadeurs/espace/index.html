@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Mon espace ambassadeur · Cosylov</title>
+<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script><script src="extraire.js"></script>
+</head>
+<body><main><div class="langue"><a href="../">Cosylov</a><button id="langue" class="second" type="button"></button></div>
+<div id="page"><p class="doux">…</p></div></main>
+<script>
+const K = cle('amb.cle'); const page = $('#page');
+const STATUTS = {
+  a_controler: ['att', 'Contrôle en cours', 'Being reviewed'], doute: ['att', 'Une personne va regarder', 'A person will take a look'], ok: ['ok', 'Validée : tu peux publier', 'Approved: you can post it'],
+  a_corriger: ['non', 'À corriger, puis à renvoyer', 'Fix it, then send it again'], refusee: ['non', 'Refusée', 'Rejected'], publiee: ['ok', 'Publiée', 'Posted'],
+};
+const LIENS = { a_verifier: ['att', 'Publiée, lien en cours de vérification', 'Posted, link being checked'], a_voir: ['att', 'Publiée, une personne va regarder', 'Posted, a person will take a look'], verifie: ['ok', 'Publiée et vérifiée', 'Posted and verified'], probleme: ['non', 'Publiée, mais à corriger', 'Posted, but needs fixing'] };
+const IDEES = [
+  ['Répondez en même temps', 'Pose une question à ton/ta partenaire. Vous écrivez chacun votre réponse, puis vous les montrez à trois.', 'Answer at the same time', 'Ask your partner a question. Each of you writes an answer, then you reveal them on three.'],
+  ['Il a répondu, je ne peux pas lire', 'Filme ta tête devant la réponse verrouillée, puis après l’avoir ouverte.', 'They answered, I can’t read it', 'Film your face looking at the locked answer, then after opening it.'],
+  ['7 soirs, 7 questions', 'Une question par soir pendant une semaine, et ce que vous avez appris à la fin.', '7 nights, 7 questions', 'One question a night for a week, and what you learned by the end.'],
+  ['Ensemble depuis X ans', '« X ans ensemble et je ne savais pas ça » : raconte une réponse qui t’a surpris.', 'Together for X years', '“X years together and I didn’t know this”: share an answer that surprised you.'],
+  ['À distance', 'Montre votre question du soir quand vous n’êtes pas dans la même ville.', 'Long distance', 'Show your evening question when you’re not in the same city.'],
+  ['Sans visage', 'Deux mains, deux téléphones sur une table, et la question en gros à l’écran.', 'Faceless', 'Two hands, two phones on a table, and the question in large text on screen.'],
+  ['La question à poser ce soir', 'Donne une seule question et invite les gens à l’envoyer à leur partenaire.', 'The question to ask tonight', 'Give one question and invite people to send it to their partner.'],
+  ['Qui connaît le mieux l’autre ?', 'Cinq questions rapides, un point par bonne réponse.', 'Who knows the other best?', 'Five quick questions, one point per right answer.'],
+  ['Téléphones posés', 'Montre un soir où vous scrollez chacun de votre côté, puis le même soir avec une question.', 'Phones down', 'Show an evening of scrolling side by side, then the same evening with one question.'],
+  ['Mon avis honnête', 'Ce que tu aimes, et ce que tu améliorerais. Un avis sincère est plus crédible.', 'My honest review', 'What you like, and what you’d improve. A sincere review is more believable.'],
+];
+function legendes(c) { return L === 'en'
+  ? [`Advertisement · Which question surprised you the most? 7 extra trial days on Cosylov with code ${c}`, `#ad We answer the same question every night, and can’t peek 👀 Cosylov, code ${c} for 7 extra trial days`]
+  : [`Publicité · Quelle question vous a le plus surpris ? 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Collaboration commerciale · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = 7 jours d’essai en plus`]; }
+function carteVideo(v) {
+  const s = v.statut === 'publiee' && LIENS[v.lien_statut] ? LIENS[v.lien_statut] : STATUTS[v.statut];
+  const c = el('div', { class: 'carte' }, el('p', { class: `etat ${s[0]}` }, t(s[1], s[2])), el('p', { class: 'doux' }, v.legende.length >= 90 ? `${v.legende}…` : v.legende));
+  if (v.retours?.length) c.append(el('ul', {}, ...v.retours.map((r) => el('li', {}, phrase(r)))));
+  if (v.statut === 'ok' || (v.statut === 'publiee' && v.lien_statut === 'probleme')) {
+    const id = `l${v.id}`, i = el('input', { type: 'url', id, placeholder: 'https://www.tiktok.com/@…', value: v.lien || null }), m = el('p', { class: 'msg', role: 'status' });
+    c.append(el('label', { for: id }, t('Lien de la vidéo publiée', 'Link to the posted video')), i, el('div', { class: 'rang' }, el('button', { type: 'button', onclick: async (e) => {
+      e.target.disabled = true;
+      try { const r = await rpc('amb_lien', { p_cle: K, p_id: v.id, p_lien: i.value.trim() });
+        if (!r.erreur) return charger();
+        m.textContent = r.erreur === 'lien_deja' ? t('Ce lien est déjà enregistré.', 'This link is already registered.') : t('Colle un lien TikTok, Instagram ou YouTube complet.', 'Paste a full TikTok, Instagram or YouTube link.');
+      } catch { m.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); } e.target.disabled = false;
+    } }, v.statut === 'ok' ? t('Enregistrer le lien', 'Save link') : t('Faire revérifier', 'Check again'))), m);
+  }
+  return c;
+}
+async function charger() {
+  if (!K) { afficher(page, el('h1', {}, t('Mon espace', 'My space')), el('p', {}, t('Ouvre cette page avec ton lien personnel, reçu à l’inscription. Tu l’as perdu ? Écris à complicesappcontact@gmail.com depuis l’adresse de ton inscription.', 'Open this page with the personal link you got when signing up. Lost it? Email complicesappcontact@gmail.com from the address you signed up with.'))); return; }
+  let d;
+  try { d = await rpc('amb_espace', { p_cle: K }); } catch (e) { afficher(page, el('p', { class: 'carte' }, e.refus ? t('Ce lien personnel n’est pas reconnu.', 'This personal link isn’t recognised.') : t('Impossible de charger ton espace. Vérifie ta connexion et recharge.', 'Your space could not load. Check your connection and reload.'))); return; }
+  const manque = Math.max(0, d.reglages.videos_pour_acces - d.verifiees);
+  const leg = el('textarea', { id: 'leg', maxlength: 3000 }); leg.value = legendes(d.code)[0];
+  const fich = el('input', { type: 'file', id: 'fich', accept: 'video/*' }), msg = el('p', { class: 'msg', role: 'status' });
+  const b = el('button', { type: 'button', onclick: async () => {
+    if (!fich.files[0]) { msg.textContent = t('Choisis d’abord ta vidéo.', 'Choose your video first.'); return; }
+    b.disabled = true;
+    try {
+      const x = await extraire(fich.files[0], (p) => { msg.textContent = t(`Préparation : ${p} %`, `Preparing: ${p}%`); });
+      msg.textContent = t('Envoi…', 'Sending…');
+      const r = await rpc('amb_video', { p_cle: K, p_legende: leg.value, p_images: x.images, p_son: x.son, p_duree: x.duree });
+      if (r.erreur) throw { code: r.erreur };
+      await charger(); scrollTo({ top: document.querySelector('#mesvideos').offsetTop - 20 });
+    } catch (e) {
+      const M = { trop_long: ['Vidéo trop longue : 2 minutes au maximum.', 'Video too long: 2 minutes at most.'], jour: ['6 envois par jour au maximum. Reviens demain.', '6 submissions a day at most. Come back tomorrow.'], legende: ['Écris ta légende.', 'Write your caption.'], suspendu: ['Ton code est suspendu.', 'Your code is suspended.'], plus_tard: ['Beaucoup de vidéos attendent déjà. Réessaie demain.', 'Many videos are already waiting. Try again tomorrow.'], illisible: ['Ce téléphone n’arrive pas à lire la vidéo. Exporte-la en MP4 et réessaie.', 'This phone can’t read the video. Export it as MP4 and try again.'] };
+      msg.textContent = t(...(M[e.code] || ['Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'])); b.disabled = false;
+    }
+  } }, t('Envoyer pour contrôle', 'Send for review'));
+  const ventes = d.ventes.length ? el('table', {}, el('tr', {}, el('th', {}, t('Commissions', 'Commissions')), el('th', {}, '')), ...d.ventes.flatMap((v) => [[t('Ventes', 'Sales'), String(v.nombre)], [t('En attente', 'Pending'), argent(v.du - v.payable, v.devise)], [t('Prêt à payer', 'Ready to be paid'), argent(v.payable, v.devise)], [t('Déjà payé', 'Already paid'), argent(v.paye, v.devise)]].map(([a, z]) => el('tr', {}, el('td', {}, a), el('td', {}, z)))))
+    : el('p', {}, t('Aucune vente pour le moment. Elles apparaîtront ici.', 'No sales yet. They will appear here.'));
+  afficher(page, el('h1', {}, t(`Bonjour ${d.prenom}`, `Hello ${d.prenom}`)),
+    !d.actif && el('div', { class: 'carte' }, el('p', { class: 'etat non' }, t('Ton code est suspendu', 'Your code is suspended')), el('p', {}, d.motif || '')),
+    el('div', { class: 'carte' }, el('p', { class: 'doux' }, t('Ton code', 'Your code')), el('p', { class: 'code' }, d.code), el('div', { class: 'rang' }, boutonCopier(() => d.code, t('Copier', 'Copy'))),
+      el('p', { class: 'doux' }, t('À dire dans tes vidéos : « Dans l’appli, touche Moi, Mon offre, puis J’ai un code. » C’est la personne qui paie qui doit taper le code, avant de payer.', 'Say in your videos: “In the app, tap Me, My plan, then I have a code.” The person who pays must enter the code, before paying.'))),
+    el('div', { class: 'carte' }, d.acces ? el('div', {}, el('h3', {}, t('Ton Cosylov à vie', 'Your lifetime Cosylov')), el('p', { class: 'code', style: 'font-size:1.15rem' }, d.acces), el('p', { class: 'doux' }, t('Tape-le dans l’appli au même endroit. Il marche sur 3 téléphones, ne le partage pas.', 'Enter it in the app in the same place. It works on 3 phones; don’t share it.')))
+      : el('p', {}, t(`Encore ${manque} vidéo${manque > 1 ? 's' : ''} publiée${manque > 1 ? 's' : ''} et vérifiée${manque > 1 ? 's' : ''} pour recevoir Cosylov à vie.`, `${manque} more posted and verified video${manque > 1 ? 's' : ''} to get Cosylov for life.`))),
+    el('h2', {}, t('Envoyer une vidéo', 'Send a video')), el('p', { class: 'doux' }, t('Avant de la publier. 2 minutes au maximum. La vidéo reste sur ton téléphone : seules quelques images et le son partent au contrôle.', 'Before posting it. 2 minutes at most. The video stays on your phone: only a few images and the sound are sent for review.')),
+    el('label', { for: 'fich' }, t('Ta vidéo', 'Your video')), fich, el('label', { for: 'leg' }, t('Ta légende, exactement comme tu la publieras', 'Your caption, exactly as you will post it')), leg, el('div', { class: 'rang' }, b), msg,
+    el('h2', { id: 'mesvideos' }, t('Mes vidéos', 'My videos')), ...(d.videos.length ? d.videos.map(carteVideo) : [el('p', {}, t('Ta première vidéo apparaîtra ici.', 'Your first video will appear here.'))]),
+    el('h2', {}, t('Mes ventes', 'My sales')), el('div', { class: 'carte' }, ventes),
+    el('h2', {}, t('Légendes prêtes', 'Ready-made captions')), ...legendes(d.code).map((x) => el('div', { class: 'carte' }, el('p', {}, x), boutonCopier(() => x, t('Copier', 'Copy')))),
+    el('h2', {}, t('10 idées de vidéos', '10 video ideas')), el('ol', {}, ...IDEES.map((i) => el('li', {}, el('strong', {}, t(i[0], i[2])), el('br'), t(i[1], i[3])))),
+    el('p', {}, el('a', { href: '../#regles' }, t('Relire les règles', 'Read the rules again'))));
+}
+charger();
+</script></body></html>

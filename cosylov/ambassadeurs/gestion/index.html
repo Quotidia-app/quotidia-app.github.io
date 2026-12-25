@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Ambassadeurs · gestion</title>
+<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script>
+</head>
+<body><main><div id="page"><p class="doux">…</p></div></main>
+<script>
+L = 'fr'; document.documentElement.lang = 'fr';
+let K = cle('amb.gestion'); const page = $('#page');
+const RECRUT = {
+  fr: `Hello ! J’ai vu tes vidéos et ton style collerait bien à Cosylov, une appli pour les couples : une question chaque soir, et on ne voit la réponse de l’autre qu’après avoir répondu.\n\nOn cherche des ambassadeurs : tu fais tes vidéos à ta façon et tu touches 40 % du premier paiement de chaque personne venue avec ton code (environ 7 € pour un abonnement annuel, 28 € pour un achat à vie). Tes abonnés ont 7 jours d’essai en plus.\n\nToutes les infos et l’inscription sont ici : https://quotidia-app.github.io/cosylov/ambassadeurs/\n\nSi tu as une question, je te réponds avec plaisir.`,
+  en: `Hi! I came across your videos and your style would suit Cosylov, an app for couples: one question every evening, and you only see your partner’s answer once you’ve given yours.\n\nWe’re looking for ambassadors: you make videos your own way and earn 40% of the first payment of everyone who joins with your code (about €7 for a yearly plan, €28 for lifetime). Your followers get 7 extra trial days.\n\nAll the details and the sign-up are here: https://quotidia-app.github.io/cosylov/ambassadeurs/?lang=en\n\nHappy to answer any questions.`,
+  annonce: `On cherche des ambassadeurs pour Cosylov 💞 Tu fais des vidéos ? Fais découvrir l’appli à ta façon et touche 40 % du premier paiement de chaque personne venue avec ton code. Aucun nombre d’abonnés demandé, 18 ans minimum. Inscription : lien en bio.`,
+};
+const agir = async (a, id, x) => { try { await rpc('amb_gestion_agir', { p_cle: K, p_action: a, p_id: id ?? null, p_texte: x || null }); await charger(); } catch { alert('Ça n’a pas marché. Vérifie ta connexion et réessaie.'); } };
+const bouton = (nom, f, second) => el('button', { type: 'button', class: second ? 'second' : null, onclick: f }, nom);
+const demander = (q, a, id) => { const x = prompt(q); if (x && x.trim()) agir(a, id, x.trim()); };
+const liste = (l, f, vide) => (l.length ? l.map(f) : [el('p', { class: 'doux' }, vide)]);
+const lienSur = (u) => (/^https:\/\//.test(u) ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, u) : u);
+async function charger() {
+  if (!K) {
+    const i = el('input', { type: 'text', id: 'k', autocomplete: 'off', autocapitalize: 'characters' });
+    afficher(page, el('h1', {}, 'Gestion des ambassadeurs'), el('label', { for: 'k' }, 'Ta clé « gestion »'), i, el('div', { class: 'rang' }, bouton('Ouvrir', () => { K = i.value.trim(); charger(); }))); return;
+  }
+  let d;
+  try { d = await rpc('amb_gestion', { p_cle: K }); } catch (e) {
+    if (e.refus) { K = null; await charger(); page.append(el('p', { class: 'msg' }, 'Cette clé n’est pas la bonne.')); return; }
+    afficher(page, el('p', { class: 'carte' }, e.absent ? 'La base n’est pas encore prête : il faut d’abord coller le fichier SQL dans Lovable.' : 'Impossible de charger. Vérifie ta connexion et recharge la page.')); return;
+  }
+  memoire.ecrire('amb.gestion', K);
+  const c = d.chiffres, retard = c.attente_depuis && Date.now() - new Date(c.attente_depuis) > 36 * 36e5;
+  afficher(page, el('h1', {}, 'Gestion des ambassadeurs'),
+    retard && el('div', { class: 'carte' }, el('p', { class: 'etat non' }, 'Le robot de contrôle semble arrêté'), el('p', {}, 'Une vidéo attend depuis plus de 36 heures. Dis-le à Claude : « Le robot Ambassadeurs de Cadence ne contrôle plus les vidéos, répare-le. »')),
+    el('div', { class: 'carte' }, el('table', {}, ...[['Inscrits', c.inscrits], ['Qui publient vraiment', c.actifs], ['Vidéos vérifiées', c.verifiees], ['En attente du robot', c.attente]].map(([a, b]) => el('tr', {}, el('td', {}, a), el('td', {}, String(b)))))),
+    el('div', { class: 'carte' }, el('p', { class: `etat ${d.reglages.ouvert ? 'ok' : 'att'}` }, d.reglages.ouvert ? 'Les inscriptions sont ouvertes' : 'Les inscriptions sont fermées'), el('div', { class: 'rang' }, d.reglages.ouvert ? bouton('Fermer les inscriptions', () => confirm('Fermer les inscriptions ?') && agir('fermer'), true) : bouton('Ouvrir les inscriptions', () => confirm('Ouvrir les inscriptions à tout le monde ?') && agir('ouvrir')))),
+    el('h2', {}, 'Vidéos à trancher'), ...liste(d.doutes, (v) => el('div', { class: 'carte' }, el('h3', {}, `${v.prenom} · ${v.code}`), el('ul', {}, ...v.retours.map((r) => el('li', {}, phrase(r)))), v.resume && el('p', {}, v.resume), el('p', { class: 'doux' }, v.legende),
+      el('div', { class: 'images' }, ...(v.images || []).map((x, n) => el('img', { src: `data:image/jpeg;base64,${x}`, alt: `Image ${n + 1}` }))), v.son && el('audio', { controls: true, src: `data:audio/wav;base64,${v.son}` }),
+      el('div', { class: 'rang' }, bouton('Valider', () => agir('video_ok', v.id)), bouton('À corriger', () => demander('Que doit-il corriger ?', 'video_corriger', v.id), true))), 'Rien à trancher.'),
+    el('h2', {}, 'Vidéos publiées à regarder'), ...liste(d.a_voir, (v) => el('div', { class: 'carte' }, el('h3', {}, `${v.prenom} · ${v.code}`), el('p', {}, lienSur(v.lien)), v.retours.length ? el('ul', {}, ...v.retours.map((r) => el('li', {}, phrase(r)))) : el('p', { class: 'doux' }, 'Vérifie : « Publicité » au début et le bon code.'),
+      el('div', { class: 'rang' }, bouton('C’est bon', () => agir('lien_ok', v.id)), v.lien_statut !== 'probleme' && bouton('Il y a un problème', () => demander('Quel est le problème ?', 'lien_probleme', v.id), true))), 'Rien à regarder.'),
+    el('h2', {}, 'À payer'), ...liste(d.paiements, (p) => el('div', { class: 'carte' }, el('h3', {}, `${p.prenom} : ${argent(p.montant, p.devise)}`), el('p', { class: 'doux' }, `${p.ventes} vente(s) · ${p.pays} · ${p.email}`), p.devise === 'EUR' && p.montant < 20 ? el('p', {}, 'Moins de 20 € : à garder pour le mois prochain.') : el('div', { class: 'rang' }, bouton('Marquer comme payé', () => confirm(`Tu as bien envoyé ${argent(p.montant, p.devise)} à ${p.prenom} ?`) && agir('payer', p.id, p.devise)))), 'Rien à payer.'),
+    el('h2', {}, 'Messages pour recruter'), ...[['Message privé, français', RECRUT.fr], ['Message privé, anglais', RECRUT.en], ['Annonce à publier', RECRUT.annonce]].map(([n, x]) => el('div', { class: 'carte' }, el('h3', {}, n), el('pre', {}, x), el('div', { class: 'rang' }, boutonCopier(() => x, 'Copier')))),
+    el('h2', {}, 'Ambassadeurs'), ...liste(d.ambassadeurs, (a) => el('div', { class: 'carte' }, el('h3', {}, `${a.prenom} · ${a.code}`), el('p', { class: 'doux' }, `${a.pays} · ${a.comptes} · ${a.email}`), el('p', {}, `${a.videos} vidéo(s) vérifiée(s), ${a.ventes} vente(s)`), !a.actif && el('p', { class: 'etat non' }, 'Suspendu'),
+      el('div', { class: 'rang' }, a.actif ? bouton('Suspendre', () => demander('Pour quelle raison ? Il la verra.', 'suspendre', a.id), true) : bouton('Réactiver', () => agir('reactiver', a.id), true))), 'Personne pour l’instant.'));
+}
+charger();
+</script></body></html>
