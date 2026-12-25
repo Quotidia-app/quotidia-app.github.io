@@ -27,12 +27,12 @@ function blocPaiements(l) {
   for (const dev of [...new Set(prets.map((p) => p.devise))]) {
     const lot = prets.filter((p) => p.devise === dev), total = lot.reduce((s, p) => s + p.montant, 0), mois = new Date().toISOString().slice(0, 7);
     const nom = `paypal-${dev}-${mois}.csv`;
-    sortie.push(el('div', { class: 'carte' }, el('h3', {}, `${lot.length} personne(s) prête(s) : ${argent(total, dev)}`), el('table', {}, ...lot.map((p) => el('tr', {}, el('td', {}, `${p.prenom} · ${p.paypal}`), el('td', {}, argent(p.montant, dev))))),
+    sortie.push(el('div', { class: 'carte' }, el('h3', {}, `${lot.length} personne(s) prête(s) : ${argent(total, dev)}`), el('table', {}, ...lot.map((p) => el('tr', {}, el('td', {}, `${p.titulaire || p.prenom} · ${p.paypal}`), el('td', {}, argent(p.montant, dev))))),
       el('div', { class: 'rang' }, bouton('1. Télécharger le fichier PayPal', () => { const u = URL.createObjectURL(new Blob([lot.map((p) => [p.paypal, p.montant.toFixed(2), dev, `AMB${p.id}-${mois}`, 'Commission Cosylov'].join(',')).join('\n') + '\n'], { type: 'text/csv' })); el('a', { href: u, download: nom }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }),
         bouton('2. C’est payé', async () => { if (!confirm(`PayPal a bien envoyé ${argent(total, dev)} à ${lot.length} personne(s) ?`)) return; try { for (const p of lot) await rpc('amb_gestion_agir', { p_cle: K, p_action: 'payer', p_id: p.id, p_texte: dev }); } catch { alert('Tout n’a pas été enregistré. Regarde la liste et réessaie.'); } charger(); }, true))));
   }
   const sans = assez.filter((p) => !p.paypal), petits = l.length - assez.length;
-  if (sans.length) sortie.push(el('div', { class: 'carte' }, el('h3', {}, 'Adresse PayPal manquante'), ...sans.map((p) => el('p', {}, `${p.prenom} · ${p.email} : ${argent(p.montant, p.devise)}`))));
+  if (sans.length) sortie.push(el('div', { class: 'carte' }, el('h3', {}, 'Coordonnées de paiement manquantes'), ...sans.map((p) => el('p', {}, `${p.prenom} · ${p.email} : ${argent(p.montant, p.devise)}`))));
   if (petits) sortie.push(el('p', { class: 'doux' }, `${petits} personne(s) sous 20 : gardé pour le mois prochain.`));
   return sortie;
 }
