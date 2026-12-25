@@ -38,16 +38,14 @@ function cle(nom) {
 }
 const RETOURS = {
   mention: ['Il manque « Publicité » ou « Collaboration commerciale » dans la légende. C’est obligatoire.', 'The caption is missing “Advertisement” or “#ad”. This is mandatory.'],
-  mention_debut: ['Mets « Publicité » tout au début de la légende : plus loin, on ne le voit pas.', 'Put “Advertisement” at the very start of the caption: further down, nobody sees it.'],
+  conseil_mention: ['Conseil : mets « Publicité » au début de la légende, c’est plus sûr pour toi.', 'Tip: put “Advertisement” at the start of the caption, it’s safer for you.'],
+  conseil_nom: ['Conseil : ça s’écrit « Cosylov ».', 'Tip: it’s spelled “Cosylov”.'],
   code: ['Ton code n’est pas dans la légende. Sans lui, tes ventes ne te sont pas comptées.', 'Your code is not in the caption. Without it, your sales are not counted.'],
   autre_code: ['Un autre code que le tien apparaît', 'A code that isn’t yours appears'],
-  sujet: ['On ne comprend pas que la vidéo parle de Cosylov.', 'It isn’t clear that the video is about Cosylov.'],
-  nom: ['Le nom est mal écrit (c’est « Cosylov »)', 'The name is misspelled (it’s “Cosylov”)'],
   officiel: ['La vidéo donne l’impression de venir du compte officiel. Dis que tu es ambassadeur.', 'The video looks like it comes from the official account. Say you are an ambassador.'],
   promesse: ['Promesse à retirer', 'Promise to remove'],
   faux: ['Information inexacte à corriger', 'Inaccurate claim to correct'],
   sensible: ['Passage à vérifier par une personne', 'Passage a person needs to check'],
-  son_absent: ['Le son n’a pas pu être lu : une personne va vérifier.', 'The sound could not be read: a person will check.'],
   mineur: ['Une personne va vérifier l’âge des participants.', 'A person will check the participants’ ages.'],
   incertain: ['Le robot n’est pas sûr : une personne va vérifier.', 'The robot isn’t sure: a person will check.'],
   compte: ['Le lien vient d’un compte que tu n’as pas déclaré', 'The link comes from an account you didn’t declare'],

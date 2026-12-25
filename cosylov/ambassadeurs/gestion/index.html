@@ -20,6 +20,22 @@ const bouton = (nom, f, second) => el('button', { type: 'button', class: second 
 const demander = (q, a, id) => { const x = prompt(q); if (x && x.trim()) agir(a, id, x.trim()); };
 const liste = (l, f, vide) => (l.length ? l.map(f) : [el('p', { class: 'doux' }, vide)]);
 const lienSur = (u) => (/^https:\/\//.test(u) ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, u) : u);
+// PayPal → Paiements groupés : une ligne par personne (e-mail, montant, devise, référence, note), un fichier par devise.
+function blocPaiements(l) {
+  if (!l.length) return [el('p', { class: 'doux' }, 'Rien à payer.')];
+  const assez = l.filter((p) => p.montant >= 20), prets = assez.filter((p) => p.paypal), sortie = [];
+  for (const dev of [...new Set(prets.map((p) => p.devise))]) {
+    const lot = prets.filter((p) => p.devise === dev), total = lot.reduce((s, p) => s + p.montant, 0), mois = new Date().toISOString().slice(0, 7);
+    const nom = `paypal-${dev}-${mois}.csv`;
+    sortie.push(el('div', { class: 'carte' }, el('h3', {}, `${lot.length} personne(s) prête(s) : ${argent(total, dev)}`), el('table', {}, ...lot.map((p) => el('tr', {}, el('td', {}, `${p.prenom} · ${p.paypal}`), el('td', {}, argent(p.montant, dev))))),
+      el('div', { class: 'rang' }, bouton('1. Télécharger le fichier PayPal', () => { const u = URL.createObjectURL(new Blob([lot.map((p) => [p.paypal, p.montant.toFixed(2), dev, `AMB${p.id}-${mois}`, 'Commission Cosylov'].join(',')).join('\n') + '\n'], { type: 'text/csv' })); el('a', { href: u, download: nom }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }),
+        bouton('2. C’est payé', async () => { if (!confirm(`PayPal a bien envoyé ${argent(total, dev)} à ${lot.length} personne(s) ?`)) return; try { for (const p of lot) await rpc('amb_gestion_agir', { p_cle: K, p_action: 'payer', p_id: p.id, p_texte: dev }); } catch { alert('Tout n’a pas été enregistré. Regarde la liste et réessaie.'); } charger(); }, true))));
+  }
+  const sans = assez.filter((p) => !p.paypal), petits = l.length - assez.length;
+  if (sans.length) sortie.push(el('div', { class: 'carte' }, el('h3', {}, 'Adresse PayPal manquante'), ...sans.map((p) => el('p', {}, `${p.prenom} · ${p.email} : ${argent(p.montant, p.devise)}`))));
+  if (petits) sortie.push(el('p', { class: 'doux' }, `${petits} personne(s) sous 20 : gardé pour le mois prochain.`));
+  return sortie;
+}
 async function charger() {
   if (!K) {
     const i = el('input', { type: 'text', id: 'k', autocomplete: 'off', autocapitalize: 'characters' });
@@ -41,7 +57,9 @@ async function charger() {
       el('div', { class: 'rang' }, bouton('Valider', () => agir('video_ok', v.id)), bouton('À corriger', () => demander('Que doit-il corriger ?', 'video_corriger', v.id), true))), 'Rien à trancher.'),
     el('h2', {}, 'Vidéos publiées à regarder'), ...liste(d.a_voir, (v) => el('div', { class: 'carte' }, el('h3', {}, `${v.prenom} · ${v.code}`), el('p', {}, lienSur(v.lien)), v.retours.length ? el('ul', {}, ...v.retours.map((r) => el('li', {}, phrase(r)))) : el('p', { class: 'doux' }, 'Vérifie : « Publicité » au début et le bon code.'),
       el('div', { class: 'rang' }, bouton('C’est bon', () => agir('lien_ok', v.id)), v.lien_statut !== 'probleme' && bouton('Il y a un problème', () => demander('Quel est le problème ?', 'lien_probleme', v.id), true))), 'Rien à regarder.'),
-    el('h2', {}, 'À payer'), ...liste(d.paiements, (p) => el('div', { class: 'carte' }, el('h3', {}, `${p.prenom} : ${argent(p.montant, p.devise)}`), el('p', { class: 'doux' }, `${p.ventes} vente(s) · ${p.pays} · ${p.email}`), p.devise === 'EUR' && p.montant < 20 ? el('p', {}, 'Moins de 20 € : à garder pour le mois prochain.') : el('div', { class: 'rang' }, bouton('Marquer comme payé', () => confirm(`Tu as bien envoyé ${argent(p.montant, p.devise)} à ${p.prenom} ?`) && agir('payer', p.id, p.devise)))), 'Rien à payer.'),
+    el('h2', {}, 'À payer'), ...blocPaiements(d.paiements),
+    d.annees.length > 0 && el('div', { class: 'carte' }, el('h3', {}, 'Pour ta déclaration fiscale'), el('p', { class: 'doux' }, 'Au-dessus de 250 € dans l’année : demande une facture, ou une fiche 281.50 est à faire avant fin juin de l’année suivante.'),
+      el('table', {}, ...d.annees.map((x) => el('tr', {}, el('td', {}, `${x.annee} · ${x.prenom} (${x.pays}) · ${x.email}`), el('td', { class: x.total > 250 ? 'etat non' : null }, argent(x.total, x.devise)))))),
     el('h2', {}, 'Messages pour recruter'), ...[['Message privé, français', RECRUT.fr], ['Message privé, anglais', RECRUT.en], ['Annonce à publier', RECRUT.annonce]].map(([n, x]) => el('div', { class: 'carte' }, el('h3', {}, n), el('pre', {}, x), el('div', { class: 'rang' }, boutonCopier(() => x, 'Copier')))),
     el('h2', {}, 'Ambassadeurs'), ...liste(d.ambassadeurs, (a) => el('div', { class: 'carte' }, el('h3', {}, `${a.prenom} · ${a.code}`), el('p', { class: 'doux' }, `${a.pays} · ${a.comptes} · ${a.email}`), el('p', {}, `${a.videos} vidéo(s) vérifiée(s), ${a.ventes} vente(s)`), !a.actif && el('p', { class: 'etat non' }, 'Suspendu'),
       el('div', { class: 'rang' }, a.actif ? bouton('Suspendre', () => demander('Pour quelle raison ? Il la verra.', 'suspendre', a.id), true) : bouton('Réactiver', () => agir('reactiver', a.id), true))), 'Personne pour l’instant.'));

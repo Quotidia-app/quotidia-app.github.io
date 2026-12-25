@@ -40,7 +40,7 @@ function carteVideo(v) {
       e.target.disabled = true;
       try { const r = await rpc('amb_lien', { p_cle: K, p_id: v.id, p_lien: i.value.trim() });
         if (!r.erreur) return charger();
-        m.textContent = r.erreur === 'lien_deja' ? t('Ce lien est déjà enregistré.', 'This link is already registered.') : t('Colle un lien TikTok, Instagram ou YouTube complet.', 'Paste a full TikTok, Instagram or YouTube link.');
+        m.textContent = r.erreur === 'lien_deja' ? t('Ce lien est déjà enregistré.', 'This link is already registered.') : t('Colle le lien complet de ta vidéo TikTok.', 'Paste the full link to your TikTok video.');
       } catch { m.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); } e.target.disabled = false;
     } }, v.statut === 'ok' ? t('Enregistrer le lien', 'Save link') : t('Faire revérifier', 'Check again'))), m);
   }
@@ -67,6 +67,17 @@ async function charger() {
       msg.textContent = t(...(M[e.code] || ['Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'])); b.disabled = false;
     }
   } }, t('Envoyer pour contrôle', 'Send for review'));
+  const direct = el('input', { type: 'url', id: 'direct', placeholder: 'https://www.tiktok.com/@…' }), md = el('p', { class: 'msg', role: 'status' });
+  const blocDirect = manque === 0 && d.actif && el('div', { class: 'carte' }, el('h3', {}, t('Tu peux publier directement', 'You can post directly')), el('p', { class: 'doux' }, t('Tes vidéos sont fiables : publie, puis colle le lien ici. N’oublie pas « Publicité » et ton code.', 'Your videos are reliable: post, then paste the link here. Don’t forget “Advertisement” and your code.')),
+    el('label', { for: 'direct' }, t('Lien de la vidéo publiée', 'Link to the posted video')), direct, el('div', { class: 'rang' }, el('button', { type: 'button', onclick: async () => {
+      try { const r = await rpc('amb_direct', { p_cle: K, p_lien: direct.value.trim() }); if (!r.erreur) return charger();
+        md.textContent = r.erreur === 'lien_deja' ? t('Ce lien est déjà enregistré.', 'This link is already registered.') : r.erreur === 'jour' ? t('10 vidéos par jour au maximum.', '10 videos a day at most.') : t('Colle le lien complet de ta vidéo TikTok.', 'Paste the full link to your TikTok video.');
+      } catch { md.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); }
+    } }, t('Ajouter ma vidéo', 'Add my video'))), md);
+  const pp = el('input', { type: 'email', id: 'pp', maxlength: 120, value: d.paypal || null, autocomplete: 'email' }), mp = el('p', { class: 'msg', role: 'status' });
+  const blocPaypal = el('div', { class: 'carte' }, el('label', { for: 'pp', style: 'margin-top:0' }, t('Adresse e-mail de ton compte PayPal, pour être payé', 'Email address of your PayPal account, to get paid')), pp, el('div', { class: 'rang' }, el('button', { type: 'button', class: 'second', onclick: async () => {
+    try { const r = await rpc('amb_paypal', { p_cle: K, p_paypal: pp.value.trim() }); mp.textContent = r.erreur ? t('Vérifie cette adresse.', 'Check this address.') : t('Enregistrée ✓', 'Saved ✓'); } catch { mp.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); }
+  } }, t('Enregistrer', 'Save'))), mp);
   const ventes = d.ventes.length ? el('table', {}, el('tr', {}, el('th', {}, t('Commissions', 'Commissions')), el('th', {}, '')), ...d.ventes.flatMap((v) => [[t('Ventes', 'Sales'), String(v.nombre)], [t('En attente', 'Pending'), argent(v.du - v.payable, v.devise)], [t('Prêt à payer', 'Ready to be paid'), argent(v.payable, v.devise)], [t('Déjà payé', 'Already paid'), argent(v.paye, v.devise)]].map(([a, z]) => el('tr', {}, el('td', {}, a), el('td', {}, z)))))
     : el('p', {}, t('Aucune vente pour le moment. Elles apparaîtront ici.', 'No sales yet. They will appear here.'));
   afficher(page, el('h1', {}, t(`Bonjour ${d.prenom}`, `Hello ${d.prenom}`)),
@@ -75,10 +86,11 @@ async function charger() {
       el('p', { class: 'doux' }, t('À dire dans tes vidéos : « Dans l’appli, touche Moi, Mon offre, puis J’ai un code. » C’est la personne qui paie qui doit taper le code, avant de payer.', 'Say in your videos: “In the app, tap Me, My plan, then I have a code.” The person who pays must enter the code, before paying.'))),
     el('div', { class: 'carte' }, d.acces ? el('div', {}, el('h3', {}, t('Ton Cosylov à vie', 'Your lifetime Cosylov')), el('p', { class: 'code', style: 'font-size:1.15rem' }, d.acces), el('p', { class: 'doux' }, t('Tape-le dans l’appli au même endroit. Il marche sur 3 téléphones, ne le partage pas.', 'Enter it in the app in the same place. It works on 3 phones; don’t share it.')))
       : el('p', {}, t(`Encore ${manque} vidéo${manque > 1 ? 's' : ''} publiée${manque > 1 ? 's' : ''} et vérifiée${manque > 1 ? 's' : ''} pour recevoir Cosylov à vie.`, `${manque} more posted and verified video${manque > 1 ? 's' : ''} to get Cosylov for life.`))),
-    el('h2', {}, t('Envoyer une vidéo', 'Send a video')), el('p', { class: 'doux' }, t('Avant de la publier. 2 minutes au maximum. La vidéo reste sur ton téléphone : seules quelques images et le son partent au contrôle.', 'Before posting it. 2 minutes at most. The video stays on your phone: only a few images and the sound are sent for review.')),
+    blocDirect,
+    el('h2', {}, manque === 0 ? t('Faire contrôler une vidéo (facultatif)', 'Have a video reviewed (optional)') : t('Envoyer une vidéo', 'Send a video')), el('p', { class: 'doux' }, t('Avant de la publier. 2 minutes au maximum. La vidéo reste sur ton téléphone : seules quelques images et le son partent au contrôle.', 'Before posting it. 2 minutes at most. The video stays on your phone: only a few images and the sound are sent for review.')),
     el('label', { for: 'fich' }, t('Ta vidéo', 'Your video')), fich, el('label', { for: 'leg' }, t('Ta légende, exactement comme tu la publieras', 'Your caption, exactly as you will post it')), leg, el('div', { class: 'rang' }, b), msg,
     el('h2', { id: 'mesvideos' }, t('Mes vidéos', 'My videos')), ...(d.videos.length ? d.videos.map(carteVideo) : [el('p', {}, t('Ta première vidéo apparaîtra ici.', 'Your first video will appear here.'))]),
-    el('h2', {}, t('Mes ventes', 'My sales')), el('div', { class: 'carte' }, ventes),
+    el('h2', {}, t('Mes ventes', 'My sales')), el('div', { class: 'carte' }, ventes), blocPaypal,
     el('h2', {}, t('Légendes prêtes', 'Ready-made captions')), ...legendes(d.code).map((x) => el('div', { class: 'carte' }, el('p', {}, x), boutonCopier(() => x, t('Copier', 'Copy')))),
     el('h2', {}, t('10 idées de vidéos', '10 video ideas')), el('ol', {}, ...IDEES.map((i) => el('li', {}, el('strong', {}, t(i[0], i[2])), el('br'), t(i[1], i[3])))),
     el('p', {}, el('a', { href: '../#regles' }, t('Relire les règles', 'Read the rules again'))));
