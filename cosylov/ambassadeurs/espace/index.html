@@ -15,18 +15,6 @@ const STATUTS = {
   a_corriger: ['non', 'À corriger, puis à renvoyer', 'Fix it, then send it again'], refusee: ['non', 'Refusée', 'Rejected'], publiee: ['ok', 'Publiée', 'Posted'],
 };
 const LIENS = { a_verifier: ['att', 'Publiée, lien en cours de vérification', 'Posted, link being checked'], a_voir: ['att', 'Publiée, une personne va regarder', 'Posted, a person will take a look'], verifie: ['ok', 'Publiée et vérifiée', 'Posted and verified'], probleme: ['non', 'Publiée, mais à corriger', 'Posted, but needs fixing'] };
-const IDEES = [
-  ['Répondez en même temps', 'Pose une question à ton/ta partenaire. Vous écrivez chacun votre réponse, puis vous les montrez à trois.', 'Answer at the same time', 'Ask your partner a question. Each of you writes an answer, then you reveal them on three.'],
-  ['Il a répondu, je ne peux pas lire', 'Filme ta tête devant la réponse verrouillée, puis après l’avoir ouverte.', 'They answered, I can’t read it', 'Film your face looking at the locked answer, then after opening it.'],
-  ['7 soirs, 7 questions', 'Une question par soir pendant une semaine, et ce que vous avez appris à la fin.', '7 nights, 7 questions', 'One question a night for a week, and what you learned by the end.'],
-  ['Ensemble depuis X ans', '« X ans ensemble et je ne savais pas ça » : raconte une réponse qui t’a surpris.', 'Together for X years', '“X years together and I didn’t know this”: share an answer that surprised you.'],
-  ['À distance', 'Montre votre question du soir quand vous n’êtes pas dans la même ville.', 'Long distance', 'Show your evening question when you’re not in the same city.'],
-  ['Sans visage', 'Deux mains, deux téléphones sur une table, et la question en gros à l’écran.', 'Faceless', 'Two hands, two phones on a table, and the question in large text on screen.'],
-  ['La question à poser ce soir', 'Donne une seule question et invite les gens à l’envoyer à leur partenaire.', 'The question to ask tonight', 'Give one question and invite people to send it to their partner.'],
-  ['Qui connaît le mieux l’autre ?', 'Cinq questions rapides, un point par bonne réponse.', 'Who knows the other best?', 'Five quick questions, one point per right answer.'],
-  ['Téléphones posés', 'Montre un soir où vous scrollez chacun de votre côté, puis le même soir avec une question.', 'Phones down', 'Show an evening of scrolling side by side, then the same evening with one question.'],
-  ['Mon avis honnête', 'Ce que tu aimes, et ce que tu améliorerais. Un avis sincère est plus crédible.', 'My honest review', 'What you like, and what you’d improve. A sincere review is more believable.'],
-];
 function legendes(c) { return L === 'en'
   ? [`Advertisement · Which question surprised you the most? 7 extra trial days on Cosylov with code ${c}`, `#ad We answer the same question every night, and can’t peek 👀 Cosylov, code ${c} for 7 extra trial days`]
   : [`Publicité · Quelle question vous a le plus surpris ? 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Collaboration commerciale · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = 7 jours d’essai en plus`]; }
@@ -94,7 +82,7 @@ async function charger() {
     el('h2', { id: 'mesvideos' }, t('Mes vidéos', 'My videos')), ...(d.videos.length ? d.videos.map(carteVideo) : [el('p', {}, t('Ta première vidéo apparaîtra ici.', 'Your first video will appear here.'))]),
     el('h2', {}, t('Mes ventes', 'My sales')), el('div', { class: 'carte' }, ventes), blocPaypal,
     el('h2', {}, t('Légendes prêtes', 'Ready-made captions')), ...legendes(d.code).map((x) => el('div', { class: 'carte' }, el('p', {}, x), boutonCopier(() => x, t('Copier', 'Copy')))),
-    el('h2', {}, t('10 idées de vidéos', '10 video ideas')), el('ol', {}, ...IDEES.map((i) => el('li', {}, el('strong', {}, t(i[0], i[2])), el('br'), t(i[1], i[3])))),
+    el('h2', {}, t('Exemples de vidéos', 'Video examples')), el('p', {}, el('a', { href: '../idees/' }, t('16 exemples plan par plan, avec et sans visage', '16 shot-by-shot examples, with and without your face'))),
     el('p', {}, el('a', { href: '../#regles' }, t('Relire les règles', 'Read the rules again'))));
 }
 charger();
