@@ -1,26 +1,47 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Relier nos téléphones · Cosylov</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Votre partenaire vous attend · Cosylov</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2A0E15,#4A1622 55%,#2A0E15);color:#FAF4EE;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2A0E15,#4A1622 55%,#2A0E15);color:#FAF4EE;font:17px/1.5 system-ui,-apple-system,sans-serif}
 main{max-width:420px;padding:32px 24px;text-align:center}
 h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 12px}
-p{line-height:1.5;opacity:.85}
-.code{font-family:Georgia,serif;font-size:30px;letter-spacing:3px;color:#E7C07E;margin:18px 0}
-a.b{display:block;margin:14px 0;padding:14px;border-radius:999px;background:#D9A657;color:#2A0E15;font-weight:700;text-decoration:none}
-a.s{color:#E7C07E}
-</style></head>
+p{color:#E9D6D9}
+.code{font-family:Georgia,serif;font-size:26px;letter-spacing:2px;color:#E7C07E;margin:8px 0 0;user-select:all}
+a.b{display:block;margin:10px 0;padding:14px;border-radius:999px;background:#D9A657;color:#2A0E15;font-weight:700;text-decoration:none}
+a.s{background:transparent;border:1px solid #D9A657;color:#E7C07E}
+small{color:#CDB7AD}
+</style>
+</head>
 <body><main>
 <div style="font-size:40px">💞</div>
-<h1>Relier nos téléphones</h1>
-<p>Votre partenaire vous invite à relier vos téléphones sur Cosylov : chacun verra la réponse de l'autre à la question du jour.</p>
+<h1 id="t">Votre partenaire vous attend</h1>
+<p id="p">Une question chaque soir. Chacun répond, puis vous découvrez la réponse de l’autre.</p>
+<a class="b s" id="installer" href="https://quotidia-app.github.io/cosylov/">1. Installer Cosylov</a>
+<a class="b" id="ouvrir" href="complices://lier">2. Ouvrir et nous relier</a>
+<p><small id="n">Si le bouton 2 ne fait rien, ouvrez Cosylov, touchez « J’ai reçu une invitation » et tapez ce code :</small></p>
 <div class="code" id="code"></div>
-<a class="b" id="ouvrir" href="#">Ouvrir dans Cosylov</a>
-<p>Pas encore l'appli ? <a class="s" href="https://play.google.com/store/apps/details?id=com.complices.app">Télécharger Cosylov</a>, puis tapez ce code dans Nous → Relier nos téléphones.</p>
 </main>
 <script>
-var c=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-document.getElementById('code').textContent=c.replace(/(.{4})(?=.)/g,'$1-');
-document.getElementById('ouvrir').href='complices://lier?c='+c;
+// Lien App Store : à remplir quand l'appli iPhone sera publiée (vide = page de Cosylov).
+var LIEN_IOS = '';
+var LIEN_ANDROID = 'https://play.google.com/store/apps/details?id=com.complices.app';
+var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+var $ = function (i) { return document.getElementById(i); };
+if (c) { $('code').textContent = c.replace(/(.{4})(?=.)/g, '$1-'); $('ouvrir').href = 'complices://lier?c=' + c; }
+if (/android/i.test(navigator.userAgent)) $('installer').href = LIEN_ANDROID;
+else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && LIEN_IOS) $('installer').href = LIEN_IOS;
+var T = {
+  en: ['Your partner is waiting for you', 'One question every night. You both answer, then discover each other’s reply.', '1. Install Cosylov', '2. Open and link us', 'If button 2 does nothing, open Cosylov, tap “I received an invitation” and type this code:'],
+  es: ['Tu pareja te espera', 'Una pregunta cada noche. Cada uno responde y luego descubrís la respuesta del otro.', '1. Instalar Cosylov', '2. Abrir y conectarnos', 'Si el botón 2 no hace nada, abre Cosylov, toca la opción de invitación y escribe este código:'],
+  pt: ['O teu par está à tua espera', 'Uma pergunta todas as noites. Cada um responde e depois descobrem a resposta do outro.', '1. Instalar o Cosylov', '2. Abrir e ligar-nos', 'Se o botão 2 não fizer nada, abre o Cosylov, toca na opção de convite e escreve este código:'],
+  de: ['Dein Schatz wartet auf dich', 'Jeden Abend eine Frage. Ihr antwortet beide und entdeckt dann die Antwort des anderen.', '1. Cosylov installieren', '2. Öffnen und verbinden', 'Wenn Knopf 2 nichts tut: Cosylov öffnen, auf die Einladung tippen und diesen Code eingeben:'],
+  it: ['La tua metà ti aspetta', 'Una domanda ogni sera. Rispondete entrambi, poi scoprite la risposta dell’altro.', '1. Installa Cosylov', '2. Apri e collegaci', 'Se il pulsante 2 non fa nulla, apri Cosylov, tocca l’opzione dell’invito e scrivi questo codice:']
+};
+var l = (navigator.language || 'fr').slice(0, 2), t = T[l];
+if (t) { document.documentElement.lang = l; ['t', 'p', 'installer', 'ouvrir', 'n'].forEach(function (id, i) { $(id).textContent = t[i]; }); }
 </script>
 </body></html>
