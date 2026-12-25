@@ -62,7 +62,7 @@ async function charger() {
     d.annees.length > 0 && el('div', { class: 'carte' }, el('h3', {}, 'Pour ta déclaration fiscale'), el('p', { class: 'doux' }, 'Au-dessus de 250 € dans l’année : demande une facture, ou une fiche 281.50 est à faire avant fin juin de l’année suivante.'),
       el('table', {}, ...d.annees.map((x) => el('tr', {}, el('td', {}, `${x.annee} · ${x.prenom} (${x.pays}) · ${x.email}`), el('td', { class: x.total > 250 ? 'etat non' : null }, argent(x.total, x.devise)))))),
     el('h2', {}, 'Messages pour recruter'), ...[['Message privé, français', RECRUT.fr], ['Message privé, anglais', RECRUT.en], ['Annonce à publier', RECRUT.annonce]].map(([n, x]) => el('div', { class: 'carte' }, el('h3', {}, n), el('pre', {}, x), el('div', { class: 'rang' }, boutonCopier(() => x, 'Copier')))),
-    el('h2', {}, 'Ambassadeurs'), ...liste(d.ambassadeurs, (a) => el('div', { class: 'carte' }, el('h3', {}, `${a.prenom} · ${a.code}`), el('p', { class: 'doux' }, `${a.pays} · ${a.comptes} · ${a.email}`), el('p', {}, `${a.videos} vidéo(s) vérifiée(s), ${a.ventes} vente(s)`), !a.actif && el('p', { class: 'etat non' }, 'Suspendu'),
+    el('h2', {}, 'Ambassadeurs'), ...liste(d.ambassadeurs, (a) => el('div', { class: 'carte' }, el('h3', {}, `${a.prenom} · ${a.code}`), el('p', { class: 'doux' }, `${a.pays} · ${a.comptes} · ${a.email}`), el('p', {}, `${a.videos} vidéo(s) vérifiée(s), ${a.ventes} vente(s)`), !a.actif && el('p', { class: 'etat non' }, `Suspendu : ${a.motif || ''}`),
       el('div', { class: 'rang' }, a.actif ? bouton('Suspendre', () => demander('Pour quelle raison ? Il la verra.', 'suspendre', a.id), true) : bouton('Réactiver', () => agir('reactiver', a.id), true))), 'Personne pour l’instant.'));
 }
 charger();
