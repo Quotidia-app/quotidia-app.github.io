@@ -29,7 +29,7 @@ const STATUTS = {
 const LIENS = { a_verifier: ['att', 'Publiée, lien en cours de vérification', 'Posted, link being checked'], a_voir: ['att', 'Publiée, une personne va regarder', 'Posted, a person will take a look'], verifie: ['ok', 'Publiée et vérifiée', 'Posted and verified'], probleme: ['non', 'Publiée, mais à corriger', 'Posted, but needs fixing'] };
 function legendes(c) { return L === 'en'
   ? [`Advertisement · Which question surprised you the most? Guest price and 7 extra trial days on Cosylov with code ${c}`, `#ad We answer the same question every night, and can’t peek 👀 Cosylov, code ${c} for the guest price and 7 extra trial days`]
-  : [`Publicité · Quelle question vous a le plus surpris ? Prix invité et 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Collaboration commerciale · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = prix invité et 7 jours d’essai en plus`]; }
+  : [`Publicité · Quelle question vous a le plus surpris ? Prix invité et 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Publicité · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = prix invité et 7 jours d’essai en plus`]; }
 function carteVideo(v) {
   const s = v.statut === 'publiee' && LIENS[v.lien_statut] ? LIENS[v.lien_statut] : STATUTS[v.statut];
   const c = el('div', { class: 'carte' }, el('p', { class: `etat ${s[0]}` }, t(s[1], s[2])), el('p', { class: 'doux' }, v.legende.length >= 90 ? `${v.legende}…` : v.legende));
