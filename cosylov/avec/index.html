@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Une question chaque soir, à deux · Cosylov</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2A0E15,#4A1622 55%,#2A0E15);color:#FAF4EE;font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:420px;padding:32px 24px;text-align:center}
+h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 12px}
+p{color:#E9D6D9}
+.code{font-family:Georgia,serif;font-size:26px;letter-spacing:2px;color:#E7C07E;margin:8px 0 0;user-select:all}
+a.b{display:block;margin:10px 0;padding:14px;border-radius:999px;background:#D9A657;color:#2A0E15;font-weight:700;text-decoration:none}
+a.s{background:transparent;border:1px solid #D9A657;color:#E7C07E}
+small{color:#CDB7AD}
+</style>
+</head>
+<body><main>
+<div style="font-size:40px">💞</div>
+<h1 id="t">Une question chaque soir, à deux</h1>
+<p id="p">Chacun répond de son côté, puis vous découvrez vos réponses. Avec ce code, vous avez 7 jours d’essai en plus.</p>
+<div class="code" id="code"></div>
+<a class="b s" id="installer" href="https://quotidia-app.github.io/cosylov/">1. Installer Cosylov</a>
+<a class="b" id="ouvrir" href="complices://code">2. Ouvrir avec mon code</a>
+<p><small id="n">Si le bouton 2 ne fait rien : dans l’appli, touche Moi, Mon offre, puis « J’ai un code ». Fais-le avant de payer.</small></p>
+<p><small id="m">La personne qui t’a donné ce code touche une commission si tu t’abonnes. Le prix est le même pour toi.</small></p>
+</main>
+<script>
+// Page ouverte par le lien ou le QR code d'un ambassadeur (docs/ambassadeurs du dépôt Complices).
+// Lien App Store : à remplir quand l'appli iPhone sera publiée (comme dans lier/index.html).
+var LIEN_IOS = '';
+var LIEN_ANDROID = 'https://play.google.com/store/apps/details?id=com.complices.app';
+var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+var $ = function (i) { return document.getElementById(i); };
+if (c.length === 6) { $('code').textContent = c; $('ouvrir').href = 'complices://code?c=' + c; }
+else ['code', 'ouvrir', 'n', 'm'].forEach(function (i) { $(i).hidden = true; $(i).style.display = 'none'; });
+if (/android/i.test(navigator.userAgent)) $('installer').href = LIEN_ANDROID;
+else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && LIEN_IOS) $('installer').href = LIEN_IOS;
+var T = {
+  en: ['One question every evening, together', 'You each answer on your own, then discover each other’s answers. With this code, you get 7 extra trial days.', '1. Install Cosylov', '2. Open with my code', 'If button 2 does nothing: in the app, tap Me, My plan, then “I have a code”. Do it before paying.', 'The person who gave you this code earns a commission if you subscribe. The price is the same for you.'],
+  es: ['Una pregunta cada noche, en pareja', 'Cada uno responde por su lado y luego descubrís vuestras respuestas. Con este código tenéis 7 días de prueba más.', '1. Instalar Cosylov', '2. Abrir con mi código', 'Si el botón 2 no hace nada, abre Cosylov, ve a tu oferta y escribe este código antes de pagar.', 'La persona que te dio este código recibe una comisión si te suscribes. El precio es el mismo para ti.'],
+  pt: ['Uma pergunta todas as noites, a dois', 'Cada um responde por si e depois vocês descobrem as respostas. Com este código, têm mais 7 dias de teste.', '1. Instalar o Cosylov', '2. Abrir com o meu código', 'Se o botão 2 não fizer nada, abra o Cosylov, vá à sua oferta e escreva este código antes de pagar.', 'A pessoa que lhe deu este código recebe uma comissão se você assinar. O preço é o mesmo para você.'],
+  de: ['Jeden Abend eine Frage, zu zweit', 'Ihr antwortet jeder für sich und entdeckt dann eure Antworten. Mit diesem Code habt ihr 7 Probetage mehr.', '1. Cosylov installieren', '2. Mit meinem Code öffnen', 'Wenn Knopf 2 nichts tut: Cosylov öffnen, zu deinem Angebot gehen und diesen Code vor dem Bezahlen eingeben.', 'Die Person, die dir diesen Code gegeben hat, erhält eine Provision, wenn du ein Abo abschließt. Der Preis bleibt für dich gleich.'],
+  it: ['Una domanda ogni sera, in due', 'Ognuno risponde per conto suo, poi scoprite le vostre risposte. Con questo codice avete 7 giorni di prova in più.', '1. Installa Cosylov', '2. Apri con il mio codice', 'Se il pulsante 2 non fa nulla, apri Cosylov, vai alla tua offerta e scrivi questo codice prima di pagare.', 'La persona che ti ha dato questo codice riceve una commissione se ti abboni. Il prezzo per te è lo stesso.']
+};
+var l = (navigator.language || 'fr').slice(0, 2), t = T[l] || (l === 'fr' ? null : T.en);
+if (t) { document.documentElement.lang = T[l] ? l : 'en'; document.title = t[0] + ' · Cosylov'; ['t', 'p', 'installer', 'ouvrir', 'n', 'm'].forEach(function (id, i) { $(id).textContent = t[i]; }); }
+</script>
+</body></html>
