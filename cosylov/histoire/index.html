@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raconte ton histoire · Cosylov</title><meta name="description" content="Raconte ton histoire de couple, anonymement. On change les prénoms, et elle devient peut-être une vidéo.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#3A0F1A;color:#F6EBDD;min-height:100vh;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:22px 20px 48px}
+.haut{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}
+.logo{font-family:Georgia,serif;font-size:22px;color:#D7B26A;text-decoration:none}
+.lien{background:none;border:0;color:#F6EBDD;opacity:.75;font:inherit;font-size:15px;text-decoration:underline;padding:10px 0;cursor:pointer}
+h1{font-family:Georgia,serif;font-weight:500;font-size:32px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.doux{opacity:.8;margin:0 0 28px}
+label.q{display:block;font-family:Georgia,serif;font-size:20px;color:#D7B26A;margin:0 0 4px}
+textarea,input[type=text]{width:100%;background:#4E1A27;color:#F6EBDD;border:1px solid #7d3a4a;border-radius:16px;padding:16px;font:inherit;font-size:17px}
+textarea{min-height:210px;resize:vertical}
+textarea::placeholder,input::placeholder{color:#F6EBDD;opacity:.62}
+:focus-visible{outline:2px solid #D7B26A;outline-offset:2px}
+.compte{font-size:14px;opacity:.75;text-align:right;margin:6px 2px 18px;min-height:20px}
+.case{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;font-size:16px}
+.case input{width:22px;height:22px;margin:1px 0 0;accent-color:#D7B26A;flex:none}
+.b{background:#D7B26A;color:#3A0F1A;border:0;border-radius:999px;font:inherit;font-weight:600;font-size:17px;padding:13px 26px;margin-top:10px;cursor:pointer}
+.b[disabled]{opacity:.5}
+.err{color:#FFC9B8;min-height:24px;margin:12px 0 0}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.06em;color:#D7B26A;overflow-wrap:anywhere;margin:6px 0 18px;user-select:all;-webkit-user-select:all}
+details{margin-top:34px;border-top:1px solid #6B2A38;padding-top:16px}
+summary{cursor:pointer;font-size:16px;padding:6px 0}
+details p{font-size:15px;opacity:.85}
+.piege{position:absolute;left:-9999px}
+a{color:#D7B26A}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div class="haut"><a class="logo" href="../">Cosylov</a><button class="lien" id="langue" type="button"></button></div>
+<div id="page"></div>
+<noscript>Active JavaScript pour envoyer ton histoire. / Please enable JavaScript to send your story.</noscript>
+</main>
+<script>
+const BASE = window.HIS_TEST || 'https://c--2e017ad2-7e54-440b-aa70-7b4ca24e52b8-prod.lovable.cloud';
+const PUB = 'sb_publishable_LR76JRiR7bUgZ97zf3cVyQ_tfF4fGfC'; // clé publique, déjà dans l'appli
+let L = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en');
+if (L !== 'en') L = 'fr';
+const t = (fr, en) => (L === 'en' ? en : fr);
+const el = (n, a, ...x) => { const e = document.createElement(n); for (const [k, v] of Object.entries(a || {})) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v !== false && v != null && e.setAttribute(k, v === true ? '' : v); e.append(...x.filter((y) => y != null)); return e; };
+async function rpc(f, c) {
+  const r = await fetch(`${BASE}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(c || {}) });
+  const x = await r.text(); if (!r.ok) throw Object.assign(new Error(x.slice(0, 300)), { statut: r.status }); return x ? JSON.parse(x) : null;
+}
+// Une question précise donne plus envie de répondre que « raconte ta vie » ; elle change chaque semaine
+const QUESTIONS = [
+  ['C’est quoi, le pire mensonge qu’on t’a dit en couple ?', 'What’s the worst lie someone told you in a relationship?'],
+  ['Qu’est-ce que tu as découvert par hasard ?', 'What did you find out by accident?'],
+  ['Quelle dispute ridicule a failli tout casser ?', 'Which silly argument almost ended everything?'],
+  ['Qu’est-ce que tu n’as jamais osé lui dire ?', 'What have you never dared to tell them?'],
+  ['Quel est le truc le plus fou qu’on ait fait par amour pour toi ?', 'What’s the craziest thing someone did for you out of love?'],
+  ['Vous vous êtes rencontrés comment, en vrai ?', 'How did you two really meet?'],
+  ['Quand as-tu compris que c’était fini… ou que c’était la bonne personne ?', 'When did you know it was over… or that they were the one?'],
+];
+const Q = () => QUESTIONS[Math.floor(Date.now() / 6048e5) % QUESTIONS.length][L === 'en' ? 1 : 0];
+const page = document.getElementById('page');
+const ERREURS = {
+  court: ['Raconte un peu plus : il faut au moins 80 caractères.', 'Tell us a bit more: at least 80 characters.'],
+  long: ['C’est un peu trop long : 3 000 caractères au maximum.', 'That’s a bit too long: 3,000 characters at most.'],
+  deja: ['Cette histoire est déjà arrivée.', 'We already received this story.'],
+  plein: ['Beaucoup d’histoires arrivent en ce moment. Réessaie dans une heure.', 'Lots of stories are coming in right now. Try again in an hour.'],
+};
+function formulaire(ouverte) {
+  const err = el('p', { class: 'err', role: 'alert' }), compte = el('p', { class: 'compte' });
+  const zone = el('textarea', { id: 'h', maxlength: 3000, placeholder: t('Ça s’est passé un soir de…', 'It happened one night in…'), oninput: () => { const n = zone.value.trim().length; compte.textContent = n && n < 80 ? t(`Encore ${80 - n} caractères`, `${80 - n} more characters`) : n > 2500 ? `${n} / 3000` : ''; brouillon(zone.value); } });
+  zone.value = brouillon();
+  const age = el('input', { type: 'checkbox', id: 'a' }), ok = el('input', { type: 'checkbox', id: 'o' }), piege = el('input', { type: 'text', class: 'piege', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true', name: 'site' });
+  const b = el('button', { class: 'b', type: 'submit', disabled: !ouverte }, t('Envoyer anonymement', 'Send anonymously'));
+  const f = el('form', { novalidate: true, onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const texte = zone.value.trim();
+    if (texte.length < 80) { err.textContent = ERREURS.court[L === 'en' ? 1 : 0]; zone.focus(); return; }
+    if (!age.checked || !ok.checked) { err.textContent = t('Coche les deux cases pour envoyer.', 'Tick both boxes to send.'); return; }
+    if (piege.value) { merci('············'); return; }
+    b.disabled = true; b.textContent = t('Envoi…', 'Sending…');
+    try { const c = await rpc('his_envoyer', { p_texte: texte, p_langue: L, p_question: Q(), p_majeur: true, p_accord: true }); brouillon(''); merci(c); }
+    catch (x) { const k = Object.keys(ERREURS).find((k) => new RegExp(`"message"\\s*:\\s*"${k}"`).test(x.message)); err.textContent = k ? ERREURS[k][L === 'en' ? 1 : 0] : t('L’envoi n’a pas marché. Ton texte est toujours là : réessaie dans un instant.', 'It didn’t go through. Your text is still here: try again in a moment.'); b.disabled = false; b.textContent = t('Envoyer anonymement', 'Send anonymously'); }
+  } }, el('label', { class: 'q', for: 'h' }, Q()), el('p', { class: 'doux', style: 'margin-bottom:14px;font-size:15px' }, t('Ou une tout autre histoire, comme tu veux.', 'Or any other story you like.')), zone, compte,
+  el('label', { class: 'case' }, age, el('span', {}, t('J’ai 18 ans ou plus.', 'I’m 18 or older.'))),
+  el('label', { class: 'case' }, ok, el('span', {}, t('J’accepte que mon histoire soit réécrite et racontée en vidéo par Cosylov, sans mon nom.', 'I agree to Cosylov rewriting my story and telling it in a video, without my name.'))), piege, b, err);
+  page.replaceChildren(el('h1', {}, t('Ton histoire de couple mérite d’être racontée.', 'Your love story deserves to be told.')),
+    el('p', { class: 'doux' }, ouverte ? t('C’est anonyme : on ne te demande ni nom ni e-mail, et on change les prénoms et les détails.', 'It’s anonymous: we don’t ask for a name or email, and we change names and details.') : t('Cette page ouvre très bientôt. Reviens dans quelques jours !', 'This page opens very soon. Come back in a few days!')),
+    ouverte ? f : '', ouverte ? infos() : '');
+}
+function merci(c) {
+  page.replaceChildren(el('h1', { tabindex: -1 }, t('Merci, on a bien reçu ton histoire.', 'Thank you, we got your story.')),
+    el('p', { class: 'doux' }, t('Si elle est choisie, elle sortira en vidéo sur les comptes Cosylov.', 'If it’s chosen, it will come out as a video on the Cosylov accounts.')),
+    el('p', { style: 'margin:0' }, t('Ton code, pour la retirer si tu changes d’avis :', 'Your code, to remove it if you change your mind:')), el('p', { class: 'code' }, c),
+    el('p', { class: 'doux' }, t('Garde-le (une capture suffit) : on ne pourra pas te le redonner, puisqu’on ne sait pas qui tu es.', 'Keep it (a screenshot is enough): we can’t give it to you again, since we don’t know who you are.')),
+    el('button', { class: 'lien', type: 'button', onclick: () => formulaire(true) }, t('Raconter une autre histoire', 'Tell another story')));
+  scrollTo(0, 0); page.querySelector('h1').focus();
+}
+function infos() {
+  const champ = el('input', { type: 'text', 'aria-label': t('Code de retrait', 'Removal code'), placeholder: t('Ton code', 'Your code'), autocapitalize: 'characters', autocomplete: 'off' }), r = el('p', { class: 'err', role: 'status' });
+  return el('div', {},
+    el('details', {}, el('summary', {}, t('Que devient mon histoire ?', 'What happens to my story?')),
+      el('p', {}, t('Un robot (Gemini, de Google) la réécrit, change les prénoms, les lieux et les détails reconnaissables, puis efface ton texte d’origine. Les histoires violentes, sexuelles ou qui concernent des mineurs ne sont pas racontées.', 'A robot (Google’s Gemini) rewrites it, changes names, places and recognisable details, then deletes your original text. Stories that are violent, sexual or about minors are not told.')),
+      el('p', {}, t('N’écris pas de vrai nom, d’adresse ni de numéro. ', 'Don’t write real names, addresses or numbers. '), el('a', { href: '../confidentialite/#histoires' }, t('Confidentialité', 'Privacy')))),
+    el('details', {}, el('summary', {}, t('Retirer mon histoire', 'Remove my story')), el('p', {}, t('Entre ton code. Elle ne sera plus utilisée, et si une vidéo est déjà sortie, on la supprime de nos comptes.', 'Enter your code. It won’t be used anymore, and if a video is already out, we delete it from our accounts.')), champ,
+      el('button', { class: 'b', type: 'button', onclick: async () => { r.textContent = ''; if (champ.value.trim().length < 8) { r.textContent = t('Entre le code reçu après l’envoi.', 'Enter the code you got after sending.'); return; } try { r.textContent = (await rpc('his_retirer', { p_code: champ.value })) ? t('C’est fait : ton histoire est retirée.', 'Done: your story is removed.') : t('Ce code n’existe pas. Vérifie chaque lettre.', 'This code doesn’t exist. Check each letter.'); } catch { r.textContent = t('Ça n’a pas marché. Réessaie dans un instant.', 'That didn’t work. Try again in a moment.'); } } }, t('Retirer', 'Remove')), r),
+    el('details', {}, el('summary', {}, t('Tu vis quelque chose de grave ?', 'Going through something serious?')),
+      el('p', {}, t('Personne ne lit cette page en direct. Si tu es en danger, appelle le 112 (Europe). Si tu subis des violences : 0800 30 030 en Belgique, 3919 en France.', 'Nobody reads this page live. If you are in danger, call your local emergency number (112 in Europe, 911 in the US and Canada, 999 in the UK).'))));
+}
+const brouillon = (v) => { try { if (v === undefined) return sessionStorage.getItem('his') || ''; sessionStorage.setItem('his', v); } catch {} return ''; };
+const lb = document.getElementById('langue'); lb.textContent = t('English', 'Français');
+lb.onclick = () => { const u = new URL(location.href); u.searchParams.set('lang', L === 'en' ? 'fr' : 'en'); location.replace(u); };
+document.documentElement.lang = L; document.title = t('Raconte ton histoire · Cosylov', 'Tell your story · Cosylov');
+rpc('his_etat').then(() => formulaire(true), (e) => formulaire(e.statut !== 404));
+</script></body></html>
