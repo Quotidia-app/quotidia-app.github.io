@@ -11,8 +11,8 @@
 <script>
 const K = cle('amb.cle'); const page = $('#page');
 const lienAvec = (c) => new URL(`../../avec/?c=${c}`, location.href.split(/[?#]/)[0]).href;
-const messagePret = (c) => t(`Tu connais Cosylov ? C’est une appli pour les couples : une question chaque soir, chacun répond de son côté, puis vous découvrez vos réponses. Mon cadeau pour vous : le prix invité (19,99 € la 1re année, puis 24,99 €/an) et 7 jours d’essai en plus avec mon code ${c} : ${lienAvec(c)}\n(En toute transparence : je touche une commission si vous vous abonnez.)`,
-  `Do you know Cosylov? It’s an app for couples: one question every evening, you each answer on your own, then discover each other’s answers. My gift to you: the guest price (€19.99 the 1st year, then €24.99 a year) and 7 extra trial days with my code ${c}: ${lienAvec(c)}\n(Full disclosure: I earn a commission if you subscribe.)`);
+const messagePret = (c) => t(`Tu connais Cosylov ? C’est une appli pour les couples : une question chaque soir, chacun répond de son côté, puis vous découvrez vos réponses. Mon cadeau pour vous : le prix invité (24,99 € la 1re année, puis 34,99 €/an) et 7 jours d’essai en plus avec mon code ${c} : ${lienAvec(c)}\n(En toute transparence : je touche une commission si vous vous abonnez.)`,
+  `Do you know Cosylov? It’s an app for couples: one question every evening, you each answer on your own, then discover each other’s answers. My gift to you: the guest price (€24.99 the 1st year, then €34.99 a year) and 7 extra trial days with my code ${c}: ${lienAvec(c)}\n(Full disclosure: I earn a commission if you subscribe.)`);
 function dessinerQR(texte) { const q = qrcode(0, 'M'); q.addData(texte); q.make(); return el('img', { src: q.createDataURL(8, 32), alt: t('Ton QR code', 'Your QR code'), style: 'width:200px;height:200px;border-radius:12px;display:block;margin:12px auto;image-rendering:pixelated;background:#fff' }); }
 function blocAutour(c) {
   const m = messagePret(c);
