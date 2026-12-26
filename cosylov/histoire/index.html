@@ -16,6 +16,11 @@ textarea,input[type=text]{width:100%;background:#4E1A27;color:#F6EBDD;border:1px
 textarea{min-height:210px;resize:vertical}
 textarea::placeholder,input::placeholder{color:#F6EBDD;opacity:.62}
 :focus-visible{outline:2px solid #D7B26A;outline-offset:2px}
+.tons{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;border:0}
+.tons legend{padding:0;margin:0 0 12px;font-size:16px;opacity:.85}
+.ton{background:none;border:1px solid #7d3a4a;color:#F6EBDD;border-radius:999px;font:inherit;font-size:15px;padding:9px 15px;min-height:44px;cursor:pointer}
+.ton[aria-pressed=true]{background:#D7B26A;border-color:#D7B26A;color:#3A0F1A;font-weight:600}
+.pistes{margin:0 0 16px;padding:0 0 0 18px;font-size:15px;opacity:.85}.pistes li{margin:3px 0}
 .compte{font-size:14px;opacity:.75;text-align:right;margin:6px 2px 18px;min-height:20px}
 .case{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;font-size:16px}
 .case input{width:22px;height:22px;margin:1px 0 0;accent-color:#D7B26A;flex:none}
@@ -55,6 +60,21 @@ const QUESTIONS = [
   ['Vous vous êtes rencontrés comment, en vrai ?', 'How did you two really meet?'],
   ['Quand as-tu compris que c’était fini… ou que c’était la bonne personne ?', 'When did you know it was over… or that they were the one?'],
 ];
+// Petit guide (26/12/2026, idée d'Emmanuel) : on choisit le genre d'histoire, la question et les pistes s'adaptent. Facultatif : sans choix, la question de la semaine reste.
+const TONS = [
+  { fr: ['Drôle', 'Qu’est-ce qui vous fait encore rire ?', ['Où étiez-vous ?', 'Quand est-ce que ça a dérapé ?', 'Quelle tête avez-vous faite ?'], 'On était en retard au mariage de sa cousine…'],
+    en: ['Funny', 'What still makes you laugh?', ['Where were you?', 'When did it go off the rails?', 'What did your faces look like?'], 'We were late to her cousin’s wedding…'] },
+  { fr: ['Touchante', 'Quel geste t’a marqué ?', ['Que se passait-il à ce moment-là ?', 'Qu’a fait l’autre, exactement ?', 'Pourquoi tu y penses encore ?'], 'Ce soir-là, je ne lui avais rien demandé…'],
+    en: ['Touching', 'Which gesture stayed with you?', ['What was going on at the time?', 'What exactly did they do?', 'Why do you still think about it?'], 'That night, I hadn’t asked for anything…'] },
+  { fr: ['Triste', 'Qu’est-ce qui a fait mal ?', ['Comment c’était, avant ?', 'Qu’est-ce qui a changé ?', 'Où en es-tu aujourd’hui ?'], 'Je l’ai compris en rentrant à la maison…'],
+    en: ['Sad', 'What hurt?', ['What was it like before?', 'What changed?', 'Where are you today?'], 'I understood when I got home…'] },
+  { fr: ['Encourageante', 'Comment vous vous en êtes sortis ?', ['Qu’est-ce qui n’allait plus ?', 'Quel a été le déclic ?', 'Que dirais-tu à un couple qui vit ça ?'], 'On ne se parlait presque plus…'],
+    en: ['Uplifting', 'How did you get through it?', ['What wasn’t working anymore?', 'What was the turning point?', 'What would you tell a couple going through this?'], 'We barely talked anymore…'] },
+  { fr: ['Incroyable', 'Que s’est-il passé que personne ne croit ?', ['Comment ça a commencé ?', 'Quel a été le retournement ?', 'Comment ça s’est fini ?'], 'Je n’étais pas censé voir ce message…'],
+    en: ['Unbelievable', 'What happened that nobody believes?', ['How did it start?', 'What was the twist?', 'How did it end?'], 'I wasn’t supposed to see that message…'] },
+];
+let ton = null;
+const T = () => (ton === null ? null : TONS[ton][L]);
 const Q = () => QUESTIONS[Math.floor(Date.now() / 6048e5) % QUESTIONS.length][L === 'en' ? 1 : 0];
 const page = document.getElementById('page');
 const ERREURS = {
@@ -65,8 +85,18 @@ const ERREURS = {
 };
 function formulaire(ouverte) {
   const err = el('p', { class: 'err', role: 'alert' }), compte = el('p', { class: 'compte' });
-  const zone = el('textarea', { id: 'h', maxlength: 3000, placeholder: t('Ça s’est passé un soir de…', 'It happened one night in…'), oninput: () => { const n = zone.value.trim().length; compte.textContent = n && n < 80 ? t(`Encore ${80 - n} caractères`, `${80 - n} more characters`) : n > 2500 ? `${n} / 3000` : ''; brouillon(zone.value); } });
+  const zone = el('textarea', { id: 'h', maxlength: 3000, oninput: () => { const n = zone.value.trim().length; compte.textContent = n && n < 80 ? t(`Encore ${80 - n} caractères`, `${80 - n} more characters`) : n > 2500 ? `${n} / 3000` : ''; brouillon(zone.value); } });
   zone.value = brouillon();
+  // Choisir un genre ne change que la question, les pistes et l'exemple grisé : le texte déjà écrit reste
+  const question = el('label', { class: 'q', for: 'h' }), aide = el('p', { class: 'doux', style: 'margin-bottom:14px;font-size:15px' }), pistes = el('ul', { class: 'pistes' });
+  const boutons = TONS.map((x, i) => el('button', { class: 'ton', type: 'button', onclick: () => { ton = ton === i ? null : i; guide(); } }, x[L][0]));
+  const guide = () => {
+    boutons.forEach((x, i) => x.setAttribute('aria-pressed', String(ton === i)));
+    question.textContent = T() ? T()[1] : Q(); pistes.replaceChildren(...(T() ? T()[2].map((x) => el('li', {}, x)) : [])); pistes.hidden = !T();
+    aide.textContent = T() ? t('Pour t’aider, si tu veux :', 'To help you, if you like:') : t('Ou une tout autre histoire, comme tu veux.', 'Or any other story you like.');
+    aide.style.marginBottom = T() ? '4px' : '14px'; zone.placeholder = T() ? T()[3] : t('Ça s’est passé un soir de…', 'It happened one night in…');
+  };
+  guide();
   const age = el('input', { type: 'checkbox', id: 'a' }), ok = el('input', { type: 'checkbox', id: 'o' }), piege = el('input', { type: 'text', class: 'piege', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true', name: 'site' });
   const b = el('button', { class: 'b', type: 'submit', disabled: !ouverte }, t('Envoyer anonymement', 'Send anonymously'));
   const f = el('form', { novalidate: true, onsubmit: async (e) => {
@@ -76,9 +106,9 @@ function formulaire(ouverte) {
     if (!age.checked || !ok.checked) { err.textContent = t('Coche les deux cases pour envoyer.', 'Tick both boxes to send.'); return; }
     if (piege.value) { merci('············'); return; }
     b.disabled = true; b.textContent = t('Envoi…', 'Sending…');
-    try { const c = await rpc('his_envoyer', { p_texte: texte, p_langue: L, p_question: Q(), p_majeur: true, p_accord: true }); brouillon(''); merci(c); }
+    try { const c = await rpc('his_envoyer', { p_texte: texte, p_langue: L, p_question: T() ? `${T()[0]} : ${T()[1]}` : Q(), p_majeur: true, p_accord: true }); brouillon(''); merci(c); }
     catch (x) { const k = Object.keys(ERREURS).find((k) => new RegExp(`"message"\\s*:\\s*"${k}"`).test(x.message)); err.textContent = k ? ERREURS[k][L === 'en' ? 1 : 0] : t('L’envoi n’a pas marché. Ton texte est toujours là : réessaie dans un instant.', 'It didn’t go through. Your text is still here: try again in a moment.'); b.disabled = false; b.textContent = t('Envoyer anonymement', 'Send anonymously'); }
-  } }, el('label', { class: 'q', for: 'h' }, Q()), el('p', { class: 'doux', style: 'margin-bottom:14px;font-size:15px' }, t('Ou une tout autre histoire, comme tu veux.', 'Or any other story you like.')), zone, compte,
+  } }, el('fieldset', { class: 'tons' }, el('legend', {}, t('Elle est plutôt…', 'It’s mostly…')), ...boutons), question, aide, pistes, zone, compte,
   el('label', { class: 'case' }, age, el('span', {}, t('J’ai 18 ans ou plus.', 'I’m 18 or older.'))),
   el('label', { class: 'case' }, ok, el('span', {}, t('J’accepte que mon histoire soit réécrite et racontée en vidéo par Cosylov, sans mon nom.', 'I agree to Cosylov rewriting my story and telling it in a video, without my name.'))), piege, b, err);
   page.replaceChildren(el('h1', {}, t('Ton histoire de couple mérite d’être racontée.', 'Your love story deserves to be told.')),
