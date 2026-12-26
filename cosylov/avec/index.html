@@ -19,12 +19,13 @@ small{color:#CDB7AD}
 <body><main>
 <div style="font-size:40px">💞</div>
 <h1 id="t">Une question chaque soir, à deux</h1>
-<p id="p">Chacun répond de son côté, puis vous découvrez vos réponses. Avec ce code, vous avez 7 jours d’essai en plus.</p>
+<p id="p">Chacun répond de son côté, puis vous découvrez vos réponses. </p>
+<p id="g" style="color:#E7C07E"><b>Votre cadeau :</b> le prix invité et 7 jours d’essai en plus.<br>19,99 € la 1re année, puis 24,99 €/an, pour vous deux.</p>
 <div class="code" id="code"></div>
 <a class="b" id="installer" href="https://quotidia-app.github.io/cosylov/">Installer Cosylov</a>
 <p id="n">Au démarrage, touche « On t’a donné un code ? » et colle-le : il est copié quand tu touches « Installer ».</p>
 <p><small><a id="ouvrir" style="color:#E7C07E" href="complices://code">J’ai déjà l’appli : ajouter le code</a></small></p>
-<p><small id="m">La personne qui t’a donné ce code touche une commission si tu t’abonnes. Le prix est le même pour toi.</small></p>
+<p><small id="m">Prix en zone euro. La personne qui t’a donné ce code reçoit une récompense si tu t’abonnes.</small></p>
 </main>
 <script>
 // Page ouverte par le lien ou le QR code d'un ambassadeur (docs/ambassadeurs du dépôt Complices).
@@ -35,19 +36,19 @@ var android = false;
 var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 var $ = function (i) { return document.getElementById(i); };
 if (c.length === 6) { $('code').textContent = c; $('ouvrir').href = 'complices://code?c=' + c; }
-else ['code', 'ouvrir', 'n', 'm'].forEach(function (i) { $(i).hidden = true; $(i).style.display = 'none'; });
+else ['code', 'ouvrir', 'n', 'm', 'g'].forEach(function (i) { $(i).hidden = true; $(i).style.display = 'none'; });
 $('installer').addEventListener('click', function () { try { if (c.length === 6) navigator.clipboard.writeText(c).catch(function () {}); } catch (e) {} });
 if (/android/i.test(navigator.userAgent)) { $('installer').href = LIEN_ANDROID + (c.length === 6 ? '&referrer=parrain%3D' + c : ''); android = true; }
 else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && LIEN_IOS) $('installer').href = LIEN_IOS;
 var T = {
-  en: ['One question every evening, together', 'You each answer on your own, then discover each other’s answers. With this code, you get 7 extra trial days.', 'Install Cosylov', 'I already have the app: add the code', 'When you first open the app, tap “Did someone give you a code?” and paste it: it is copied when you tap “Install”.', 'The person who gave you this code earns a commission if you subscribe. The price is the same for you.', 'The code is added automatically during installation.'],
-  es: ['Una pregunta cada noche, en pareja', 'Cada uno responde por su lado y luego descubrís vuestras respuestas. Con este código tenéis 7 días de prueba más.', 'Instalar Cosylov', 'Ya tengo la aplicación: añadir el código', 'Al abrir la aplicación, toca «¿Te han dado un código?» y pégalo: se copia al tocar «Instalar».', 'La persona que te dio este código recibe una comisión si te suscribes. El precio es el mismo para ti.', 'El código se añade solo durante la instalación.'],
-  pt: ['Uma pergunta todas as noites, a dois', 'Cada um responde por si e depois vocês descobrem as respostas. Com este código, têm mais 7 dias de teste.', 'Instalar o Cosylov', 'Já tenho o app: adicionar o código', 'Ao abrir o app, toque em “Alguém te deu um código?” e cole-o: ele é copiado quando você toca em “Instalar”.', 'A pessoa que lhe deu este código recebe uma comissão se você assinar. O preço é o mesmo para você.', 'O código é adicionado sozinho durante a instalação.'],
-  de: ['Jeden Abend eine Frage, zu zweit', 'Ihr antwortet jeder für sich und entdeckt dann eure Antworten. Mit diesem Code habt ihr 7 Probetage mehr.', 'Cosylov installieren', 'Ich habe die App schon: Code hinzufügen', 'Tippe beim ersten Öffnen auf „Hast du einen Code bekommen?“ und füge ihn ein: Er wird kopiert, wenn du auf „Installieren“ tippst.', 'Die Person, die dir diesen Code gegeben hat, erhält eine Provision, wenn du ein Abo abschließt. Der Preis bleibt für dich gleich.', 'Der Code wird bei der Installation automatisch hinzugefügt.'],
-  it: ['Una domanda ogni sera, in due', 'Ognuno risponde per conto suo, poi scoprite le vostre risposte. Con questo codice avete 7 giorni di prova in più.', 'Installa Cosylov', 'Ho già l’app: aggiungi il codice', 'Al primo avvio, tocca «Ti hanno dato un codice?» e incollalo: viene copiato quando tocchi «Installa».', 'La persona che ti ha dato questo codice riceve una commissione se ti abboni. Il prezzo per te è lo stesso.', 'Il codice viene aggiunto da solo durante l’installazione.']
+  en: ['One question every evening, together', 'You each answer on your own, then discover each other’s answers.', 'Install Cosylov', 'I already have the app: add the code', 'When you first open the app, tap “Did someone give you a code?” and paste it: it is copied when you tap “Install”.', 'Eurozone price. The person who gave you this code gets a reward if you subscribe.', 'The code is added automatically during installation.', 'Your gift: the guest price and 7 extra trial days. €19.99 for the 1st year, then €24.99 a year, for both of you.'],
+  es: ['Una pregunta cada noche, en pareja', 'Cada uno responde por su lado y luego descubrís vuestras respuestas.', 'Instalar Cosylov', 'Ya tengo la aplicación: añadir el código', 'Al abrir la aplicación, toca «¿Te han dado un código?» y pégalo: se copia al tocar «Instalar».', 'Precio en la zona euro. La persona que te dio este código recibe una recompensa si te suscribes.', 'El código se añade solo durante la instalación.', 'Vuestro regalo: el precio de invitado y 7 días de prueba más. 19,99 € el primer año, luego 24,99 € al año, para los dos.'],
+  pt: ['Uma pergunta todas as noites, a dois', 'Cada um responde por si e depois vocês descobrem as respostas.', 'Instalar o Cosylov', 'Já tenho o app: adicionar o código', 'Ao abrir o app, toque em “Alguém te deu um código?” e cole-o: ele é copiado quando você toca em “Instalar”.', 'Preço na zona do euro. A pessoa que lhe deu este código recebe uma recompensa se você assinar.', 'O código é adicionado sozinho durante a instalação.', 'O presente de vocês: o preço de convidado e mais 7 dias de teste. 19,99 € no primeiro ano, depois 24,99 € por ano, para os dois.'],
+  de: ['Jeden Abend eine Frage, zu zweit', 'Ihr antwortet jeder für sich und entdeckt dann eure Antworten.', 'Cosylov installieren', 'Ich habe die App schon: Code hinzufügen', 'Tippe beim ersten Öffnen auf „Hast du einen Code bekommen?“ und füge ihn ein: Er wird kopiert, wenn du auf „Installieren“ tippst.', 'Preis in der Eurozone. Die Person, die dir diesen Code gegeben hat, erhält eine Belohnung, wenn du ein Abo abschließt.', 'Der Code wird bei der Installation automatisch hinzugefügt.', 'Euer Geschenk: der Gästepreis und 7 Probetage mehr. 19,99 € im 1. Jahr, danach 24,99 € pro Jahr, für euch beide.'],
+  it: ['Una domanda ogni sera, in due', 'Ognuno risponde per conto suo, poi scoprite le vostre risposte.', 'Installa Cosylov', 'Ho già l’app: aggiungi il codice', 'Al primo avvio, tocca «Ti hanno dato un codice?» e incollalo: viene copiato quando tocchi «Installa».', 'Prezzo nella zona euro. La persona che ti ha dato questo codice riceve una ricompensa se ti abboni.', 'Il codice viene aggiunto da solo durante l’installazione.', 'Il vostro regalo: il prezzo invitato e 7 giorni di prova in più. 19,99 € il primo anno, poi 24,99 € all’anno, per tutti e due.']
 };
 var l = (navigator.language || 'fr').slice(0, 2), t = T[l] || (l === 'fr' ? null : T.en);
-if (t) { document.documentElement.lang = T[l] ? l : 'en'; document.title = t[0] + ' · Cosylov'; ['t', 'p', 'installer', 'ouvrir', 'n', 'm'].forEach(function (id, i) { $(id).textContent = t[i]; }); }
+if (t) { document.documentElement.lang = T[l] ? l : 'en'; document.title = t[0] + ' · Cosylov'; ['t', 'p', 'installer', 'ouvrir', 'n', 'm'].forEach(function (id, i) { $(id).textContent = t[i]; }); $('g').textContent = t[7]; }
 if (android && c.length === 6) $('n').textContent = t ? t[6] : 'Le code s’ajoute tout seul pendant l’installation.';
 </script>
 </body></html>

@@ -11,8 +11,8 @@
 <script>
 const K = cle('amb.cle'); const page = $('#page');
 const lienAvec = (c) => new URL(`../../avec/?c=${c}`, location.href.split(/[?#]/)[0]).href;
-const messagePret = (c) => t(`Tu connais Cosylov ? C’est une appli pour les couples : une question chaque soir, chacun répond de son côté, puis vous découvrez vos réponses. Avec mon code ${c}, vous avez 7 jours d’essai en plus : ${lienAvec(c)}\n(En toute transparence : je touche une commission si vous vous abonnez.)`,
-  `Do you know Cosylov? It’s an app for couples: one question every evening, you each answer on your own, then discover each other’s answers. With my code ${c}, you get 7 extra trial days: ${lienAvec(c)}\n(Full disclosure: I earn a commission if you subscribe.)`);
+const messagePret = (c) => t(`Tu connais Cosylov ? C’est une appli pour les couples : une question chaque soir, chacun répond de son côté, puis vous découvrez vos réponses. Mon cadeau pour vous : le prix invité (19,99 € la 1re année, puis 24,99 €/an) et 7 jours d’essai en plus avec mon code ${c} : ${lienAvec(c)}\n(En toute transparence : je touche une commission si vous vous abonnez.)`,
+  `Do you know Cosylov? It’s an app for couples: one question every evening, you each answer on your own, then discover each other’s answers. My gift to you: the guest price (€19.99 the 1st year, then €24.99 a year) and 7 extra trial days with my code ${c}: ${lienAvec(c)}\n(Full disclosure: I earn a commission if you subscribe.)`);
 function dessinerQR(texte) { const q = qrcode(0, 'M'); q.addData(texte); q.make(); return el('img', { src: q.createDataURL(8, 32), alt: t('Ton QR code', 'Your QR code'), style: 'width:200px;height:200px;border-radius:12px;display:block;margin:12px auto;image-rendering:pixelated;background:#fff' }); }
 function blocAutour(c) {
   const m = messagePret(c);
@@ -28,8 +28,8 @@ const STATUTS = {
 };
 const LIENS = { a_verifier: ['att', 'Publiée, lien en cours de vérification', 'Posted, link being checked'], a_voir: ['att', 'Publiée, une personne va regarder', 'Posted, a person will take a look'], verifie: ['ok', 'Publiée et vérifiée', 'Posted and verified'], probleme: ['non', 'Publiée, mais à corriger', 'Posted, but needs fixing'] };
 function legendes(c) { return L === 'en'
-  ? [`Advertisement · Which question surprised you the most? 7 extra trial days on Cosylov with code ${c}`, `#ad We answer the same question every night, and can’t peek 👀 Cosylov, code ${c} for 7 extra trial days`]
-  : [`Publicité · Quelle question vous a le plus surpris ? 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Collaboration commerciale · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = 7 jours d’essai en plus`]; }
+  ? [`Advertisement · Which question surprised you the most? Guest price and 7 extra trial days on Cosylov with code ${c}`, `#ad We answer the same question every night, and can’t peek 👀 Cosylov, code ${c} for the guest price and 7 extra trial days`]
+  : [`Publicité · Quelle question vous a le plus surpris ? Prix invité et 7 jours d’essai en plus sur Cosylov avec le code ${c}`, `Collaboration commerciale · On répond à la même question chaque soir, sans pouvoir tricher 👀 Cosylov, code ${c} = prix invité et 7 jours d’essai en plus`]; }
 function carteVideo(v) {
   const s = v.statut === 'publiee' && LIENS[v.lien_statut] ? LIENS[v.lien_statut] : STATUTS[v.statut];
   const c = el('div', { class: 'carte' }, el('p', { class: `etat ${s[0]}` }, t(s[1], s[2])), el('p', { class: 'doux' }, v.legende.length >= 90 ? `${v.legende}…` : v.legende));

@@ -13,7 +13,7 @@
   },
   "parrainage": {
     "actif": true,
-    "reductionPct": 50,
+    "offreInvites": "invites",
     "lien": "",
     "statsUrl": "",
     "rappelJours": 4
