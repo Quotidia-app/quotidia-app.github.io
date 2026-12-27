@@ -98,43 +98,75 @@ document.documentElement.lang = FR ? 'fr' : 'en';
 const NB = 12, entier = (k, min, max) => { const x = U.get(k); return /^\d{1,2}$/.test(x || '') && +x >= min && +x <= max ? +x : null; };
 const d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 let serie = entier('s', 1, NB) || (jour % NB) + 1, cible = entier('s', 1, NB) ? entier('n', 0, 5) : null, noms = ['', ''], i = 0, points = 0, choix = [];
+// À DISTANCE : les 5 réponses voyagent dans le lien, après le # (jamais envoyé au serveur). a = la 1re personne, b = la 2e ; 0 ou 1 = le prénom choisi.
+let loin = null;
+const coder = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function decoder() {
+  const x = /^#d=([\w-]{10,400})$/.exec(location.hash); if (!x) return null;
+  try {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))), nom = (n) => typeof n === 'string' && n.trim() && n.length <= 20;
+    return o && Number.isInteger(o.s) && o.s >= 1 && o.s <= NB && Array.isArray(o.n) && o.n.length === 2 && o.n.every(nom) && o.n[0] !== o.n[1] && /^[01]{5}$/.test(o.a) && (o.b === undefined || /^[01]{5}$/.test(o.b)) ? o : null;
+  } catch { return null; }
+}
+const lienLoin = () => `https://quotidia-app.github.io/cosylov/3-2-1/#d=${coder({ s: serie, n: noms, a: loin.a, ...(loin.b ? { b: loin.b } : {}) })}`;
+async function partager(texte, b) { try { if (navigator.share) await navigator.share({ text: texte }); else { await navigator.clipboard.writeText(texte); b.textContent = t('Copié : colle-le dans un message', 'Copied: paste it in a message'); } } catch { /* partage annulé */ } }
 function el(tag, o = {}, ...enfants) { const e = document.createElement(tag); for (const k in o) k.startsWith('on') ? (e[k] = o[k]) : o[k] != null && o[k] !== false && e.setAttribute(k, o[k] === true ? '' : o[k]); e.append(...enfants.filter((x) => x || x === 0)); return e; }
 function voir(plein, ...x) { m.className = plein ? 'plein' : ''; m.replaceChildren(...x.filter(Boolean)); scrollTo(0, 0); }
 const teinte = (n) => 't' + (n === [...noms].sort((a, b) => a.localeCompare(b))[0] ? 0 : 1);
 const question = () => Q[(serie - 1) * 5 + i][FR ? 0 : 1].replace(/ ([?!:;»])/g, '\u00a0$1');
 function debut() {
   const champs = noms.map((v, k) => el('input', { value: v, maxlength: 20, autocomplete: 'off', oninput: verifier }));
-  const b = el('button', { onclick: () => { noms = champs.map((c) => c.value.trim()); i = points = 0; choisir(0); } }, t('Commencer', 'Start'));
-  function verifier() { const [a, c] = champs.map((x) => x.value.trim().toLowerCase()); b.disabled = !a || !c || a === c; }
+  const partir = (f) => () => { noms = champs.map((c) => c.value.trim()); i = points = 0; f(); };
+  const b = el('button', { onclick: partir(() => { loin = null; choisir(0); }) }, t('On est côte à côte', 'We’re side by side')), b2 = el('button', { class: 's', onclick: partir(() => { loin = { a: '' }; seul('a'); }) }, t('On est à distance', 'We’re apart'));
+  function verifier() { const [a, c] = champs.map((x) => x.value.trim().toLowerCase()); b.disabled = b2.disabled = !a || !c || a === c; }
   verifier();
   voir(false, el('div', { class: 'milieu' }, el('h1', {}, '3, 2, 1'),
     cible !== null && el('p', { class: 'or' }, t(`Un couple vous défie : il a fait ${cible} sur 5. Faites mieux !`, `A couple challenges you: they got ${cible} out of 5. Beat them!`)),
     el('p', {}, t('5 questions sur vous deux. Chacun choisit un prénom en secret, puis vos deux réponses apparaissent en même temps.', '5 questions about you two. Each picks a name in secret, then both answers appear at the same time.')),
     el('div', { class: 'noms' }, el('label', {}, t('Ton prénom', 'Your name'), champs[0]), el('label', {}, t('Son prénom', 'Their name'), champs[1]))),
-    b, el('p', { class: 'doux' }, t('Un seul téléphone suffit. Rien n’est enregistré.', 'One phone is enough. Nothing is saved.')));
+    b, b2, el('p', { class: 'doux' }, t('Côte à côte, un seul téléphone suffit. À distance, chacun joue sur le sien.', 'Side by side, one phone is enough. Apart, each plays on their own.')));
 }
 function choisir(k) {
   voir(false, el('p', { class: 'doux' }, `${i + 1} / 5`), el('div', { class: 'milieu' }, el('p', { class: 'or' }, t(`${noms[k]} choisit, l’autre ne regarde pas`, `${noms[k]} picks, no peeking`)), el('h2', {}, question())),
     ...noms.map((n) => el('button', { class: 'nom ' + teinte(n), onclick: () => { choix[k] = n; k ? pret() : choisir(1); } }, n)));
 }
-const pret = () => voir(false, el('button', { class: 'pret', onclick: () => compter(3) }, t('Touchez ici, et regardez tous les deux', 'Tap here, and both of you look')));
+/** À distance : une seule personne répond aux 5 questions, à la suite. */
+function seul(q) {
+  const k = q === 'a' ? 0 : 1; i = loin[q].length;
+  if (i === 5) { if (q === 'a') return attendre(); points = 0; i = 0; loin.fini = false; return suite(); }
+  voir(false, el('p', { class: 'doux' }, `${i + 1} / 5`), el('div', { class: 'milieu' }, el('p', { class: 'or' }, t(`À toi, ${noms[k]}`, `Your turn, ${noms[k]}`)), el('h2', {}, question())),
+    ...noms.map((n, v) => el('button', { class: 'nom ' + teinte(n), onclick: () => { loin[q] += v; seul(q); } }, n)));
+}
+function attendre() {
+  const b = el('button', { onclick: () => partager(t(`${noms[1]}, j’ai répondu à 5 questions sur nous deux. À toi ! Ensuite, on découvre nos réponses : ${lienLoin()}`, `${noms[1]}, I answered 5 questions about us. Your turn! Then we discover our answers: ${lienLoin()}`), b) }, t(`Envoyer à ${noms[1]}`, `Send to ${noms[1]}`));
+  voir(false, el('div', { class: 'milieu' }, el('h2', {}, t('Tes 5 réponses sont prêtes', 'Your 5 answers are ready')), el('p', {}, t(`Envoie le lien à ${noms[1]}. Quand ${noms[1]} aura répondu, vous découvrirez tout.`, `Send the link to ${noms[1]}. Once ${noms[1]} has answered, you’ll discover everything.`)), el('p', { class: 'doux' }, t('Tes réponses sont dans le lien : ne l’envoie à personne d’autre.', 'Your answers are inside the link, so don’t send it to anyone else.'))), b);
+}
+function suite() { choix = [noms[+loin.a[i]], noms[+loin.b[i]]]; i ? compter(3) : pret(); }
+const pret = () => voir(false, el('button', { class: 'pret', onclick: () => compter(3) }, loin ? t('Touche ici pour découvrir vos réponses', 'Tap here to discover your answers') : t('Touchez ici, et regardez tous les deux', 'Tap here, and both of you look')));
 function compter(n) { if (!n) return montrer(); voir(false, el('p', { class: 'n' }, String(n))); navigator.vibrate?.(30); setTimeout(() => compter(n - 1), 800); }
 function montrer() {
   const pareil = choix[0] === choix[1]; if (pareil) points++;
   voir(true, el('p', { class: 'haut' }, question()), ...choix.map((c, k) => el('div', { class: 'bande ' + teinte(c) }, el('p', {}, t(`${noms[k]} a dit`, `${noms[k]} said`)), el('p', { class: 'nom' + (c.length > 9 ? ' long' : '') }, c))),
-    el('div', { class: 'bas' }, el('h2', {}, pareil ? t('Pareil !', 'Same!') : t('Pas d’accord… expliquez-vous !', 'You disagree… explain yourselves!')), el('button', { onclick: () => { if (i < 4) { i++; choisir(0); } else fin(); } }, i < 4 ? t('Question suivante', 'Next question') : t('Voir notre score', 'See our score'))));
+    el('div', { class: 'bas' }, el('h2', {}, pareil ? t('Pareil !', 'Same!') : t('Pas d’accord… expliquez-vous !', 'You disagree… explain yourselves!')), el('button', { onclick: () => { if (i < 4) { i++; loin ? suite() : choisir(0); } else fin(); } }, i < 4 ? t('Question suivante', 'Next question') : t('Voir notre score', 'See our score'))));
 }
 function fin() {
-  const b = el('button', { onclick: async () => {
+  const rendre = loin && !loin.recu && el('button', { onclick: () => partager(t(`J’ai répondu ! Découvre nos réponses : ${lienLoin()}`, `I’ve answered! Discover our answers: ${lienLoin()}`), rendre) }, t(`Envoyer le résultat à ${noms[0]}`, `Send the result to ${noms[0]}`));
+  const b = el('button', { class: rendre ? 's' : null, onclick: () => {
     const url = `https://quotidia-app.github.io/cosylov/3-2-1/?s=${serie}&n=${points}`, texte = t(`On a fait ${points} sur 5 à « 3, 2, 1 ». Vous faites mieux, tous les deux ? Mêmes questions, 2 minutes, rien à installer : ${url}`, `We got ${points} out of 5 at “3, 2, 1”. Can you two beat that? Same questions, 2 minutes, nothing to install: ${url}`);
-    try { if (navigator.share) await navigator.share({ text: texte }); else { await navigator.clipboard.writeText(texte); b.textContent = t('Copié : colle-le dans un message', 'Copied: paste it in a message'); } } catch { /* partage annulé */ }
+    partager(texte, b);
   } }, t('Défier un couple d’amis', 'Challenge another couple'));
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), lien = ios ? LIEN_IOS : LIEN_ANDROID;
   voir(false, el('div', { class: 'milieu' }, el('h1', {}, t(`${points} sur 5`, `${points} of 5`)),
     el('h2', {}, cible === null ? (points === 5 ? t('Vous êtes d’accord sur tout !', 'You agree on everything!') : points > 2 ? t('Vous vous connaissez bien.', 'You know each other well.') : t('Vous avez de quoi parler ce soir !', 'Plenty to talk about tonight!')) : points > cible ? t(`Vous gagnez ${points} à ${cible} !`, `You win ${points} to ${cible}!`) : points === cible ? t('Égalité !', 'It’s a tie!') : t(`L’autre couple gagne ${cible} à ${points}.`, `The other couple wins ${cible} to ${points}.`)),
     lien ? el('p', { class: 'doux' }, t('Envie d’une question rien que pour vous deux, chaque soir ?', 'Want a question just for the two of you, every night?')) : el('p', { class: 'doux' }, t('Cosylov, l’appli pour vous deux, arrive bientôt.', 'Cosylov, the app for you two, is coming soon.'))),
-    lien && el('a', { class: 'b', href: lien }, t('Installer Cosylov', 'Get Cosylov')), b,
-    el('button', { class: 's', onclick: () => { serie = (serie % NB) + 1; cible = null; i = points = 0; choisir(0); } }, t('Encore 5 questions', '5 more questions')));
+    lien && el('a', { class: 'b', href: lien }, t('Installer Cosylov', 'Get Cosylov')), rendre, b,
+    el('button', { class: 's', onclick: () => { serie = (serie % NB) + 1; cible = null; i = points = 0; if (loin) { if (!loin.recu) noms.reverse(); loin = { a: '' }; seul('a'); } else choisir(0); } }, t('Encore 5 questions', '5 more questions')));
 }
-debut();
+const D = decoder();
+if (D) {
+  serie = D.s; cible = null; noms = D.n.map((x) => x.trim()); loin = { a: D.a, b: D.b || '', recu: !!D.b };
+  if (D.b) { i = 0; suite(); }
+  else voir(false, el('div', { class: 'milieu' }, el('h1', {}, '3, 2, 1'), el('h2', {}, t(`${noms[0]} a répondu à 5 questions sur vous deux`, `${noms[0]} answered 5 questions about you two`)), el('p', {}, t('Réponds aux mêmes. Ensuite, vos réponses apparaissent en même temps.', 'Answer the same ones. Then both answers appear at the same time.'))), el('button', { onclick: () => seul('b') }, t(`Je suis ${noms[1]}, je joue`, `I’m ${noms[1]}, let’s play`)));
+} else debut();
+addEventListener('hashchange', () => location.reload());
 </script></body></html>
