@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#2A0E15">
+<title>3, 2, 1 · Cosylov</title>
+<meta property="og:title" content="3, 2, 1 : qui se connaît le mieux ?"><meta property="og:description" content="5 questions, deux réponses en même temps. À jouer à deux sur un seul téléphone.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#2A0E15;color:#FAF4EE;font:18px/1.5 system-ui,-apple-system,sans-serif}
+main{min-height:100vh;min-height:100dvh;max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;text-align:center}
+main.plein{padding:0;gap:0}
+h1,h2,.nom,.n{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:68px;line-height:1.1;color:#E7C07E}h2{font-size:31px;line-height:1.3}
+p{margin:0}.doux{color:#E0CBCB;font-size:16px}.or{color:#E7C07E;font-weight:700}
+.milieu{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+button,a.b{display:block;width:100%;font:700 18px/1.3 system-ui,-apple-system,sans-serif;border:0;border-radius:999px;padding:17px 20px;background:#D9A657;color:#2A0E15;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}button.s{background:none;border:1px solid #D9A657;color:#E7C07E}
+button.nom{font:400 34px/1.3 Georgia,serif;border-radius:26px;padding:28px 16px;overflow-wrap:anywhere}
+.t0{background:#7A1F2E!important;color:#FAF4EE!important}.t1{background:#D9A657!important;color:#2A0E15!important}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FAF4EE;outline-offset:3px}
+.noms{display:flex;gap:10px}.noms label{flex:1;min-width:0;text-align:left;font-size:15px}input{width:100%;margin-top:4px;font:18px system-ui;padding:14px;border-radius:14px;border:1px solid #A98489;background:#3A1620;color:#FAF4EE}
+.pret{flex:1;border-radius:30px;background:#4A1622;color:#FAF4EE;font:400 32px/1.3 Georgia,serif}
+.n{font-size:230px;line-height:1;color:#E7C07E;margin:auto;animation:z .32s ease-out}@keyframes z{from{transform:scale(1.7);opacity:0}}
+.bande{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 20px;min-height:200px}.bande+.bande{border-top:3px solid #FAF4EE}.bande .nom{font-size:62px;line-height:1.2;overflow-wrap:anywhere}.bande .nom.long{font-size:40px}
+.bas{padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}.bas h2{font-size:26px;color:#E7C07E}
+.haut{padding:calc(14px + env(safe-area-inset-top)) 20px 14px;font-size:17px}
+@media(prefers-reduced-motion:reduce){.n{animation:none}}
+</style>
+</head>
+<body><main id="m" aria-live="polite"></main>
+<script>
+// Mêmes questions, même ordre que src/content/trois.ts de l'appli : changer les deux en même temps.
+const Q = [["Qui dit « j’arrive » et met encore vingt minutes ?", "Who says “I’m on my way” and takes another twenty minutes?"],
+["Qui s’endort en premier devant un film ?", "Who falls asleep first during a film?"],
+["Qui a dit « je t’aime » en premier ?", "Who said “I love you” first?"],
+["Qui pleure devant les films ?", "Who cries at films?"],
+["Qui prend le plus de temps pour se préparer ?", "Who takes longer to get ready?"],
+["Qui pioche dans l’assiette de l’autre ?", "Who steals food from the other’s plate?"],
+["Qui perd toujours ses clés ?", "Who always loses their keys?"],
+["Qui a fait le premier pas ?", "Who made the first move?"],
+["Qui rit au pire moment ?", "Who laughs at the worst possible moment?"],
+["Qui a toujours froid ?", "Who is always cold?"],
+["Qui répond « rien » quand il y a quelque chose ?", "Who says “nothing” when something is wrong?"],
+["Qui gagne presque toutes les discussions ?", "Who wins almost every argument?"],
+["Qui raconte la même histoire dix fois ?", "Who tells the same story ten times?"],
+["Qui survivrait le plus longtemps sur une île déserte ?", "Who would last longer on a desert island?"],
+["Qui est le plus jaloux, même un tout petit peu ?", "Who is more jealous, even just a tiny bit?"],
+["Qui chante le plus faux ?", "Who sings more off-key?"],
+["Qui a le plus peur des araignées ?", "Who is more scared of spiders?"],
+["Qui fait les meilleures surprises ?", "Who plans the best surprises?"],
+["Qui se perd même avec un GPS ?", "Who gets lost even with a GPS?"],
+["Qui demande pardon en premier ?", "Who says sorry first?"],
+["Qui achète des choses qui ne servent jamais ?", "Who buys things that never get used?"],
+["Qui parle aux animaux comme à des bébés ?", "Who talks to animals like babies?"],
+["Qui commande toujours le même plat ?", "Who always orders the same dish?"],
+["Qui a flashé en premier ?", "Who fell for the other first?"],
+["Qui est le plus têtu ?", "Who is more stubborn?"],
+["Qui danse dès qu’il y a de la musique ?", "Who dances the moment music comes on?"],
+["Qui oublierait notre anniversaire ?", "Who would forget our anniversary?"],
+["Qui passe le plus de temps sur son téléphone ?", "Who spends more time on their phone?"],
+["Qui dépenserait tout si on gagnait au loto ?", "Who would spend it all if we won the lottery?"],
+["Qui sent tout de suite quand l’autre va mal ?", "Who senses right away when the other is sad?"],
+["Qui n’avouera jamais s’être trompé ?", "Who will never admit being wrong?"],
+["Qui a faim deux heures après le repas ?", "Who is hungry two hours after a meal?"],
+["Qui fait semblant d’avoir compris ?", "Who pretends to have understood?"],
+["Qui envoie les messages les plus longs ?", "Who sends the longest messages?"],
+["Qui prendrait la parole à un mariage ?", "Who would give a speech at a wedding?"],
+["Qui triche aux jeux de société ?", "Who cheats at board games?"],
+["Qui met le plus de temps à choisir un film ?", "Who takes longer to pick a film?"],
+["Qui est de mauvaise humeur le matin ?", "Who is grumpy in the morning?"],
+["Qui garde le mieux un secret ?", "Who keeps secrets better?"],
+["Qui prend les plus belles photos de l’autre ?", "Who takes the best photos of the other?"],
+["Qui parle le plus fort au téléphone ?", "Who talks louder on the phone?"],
+["Qui planifie tout à l’avance ?", "Who plans everything in advance?"],
+["Qui craque en premier pendant un fou rire ?", "Who cracks first when trying not to laugh?"],
+["Qui ferait le tour du monde demain ?", "Who would travel the world tomorrow?"],
+["Qui est le plus romantique ?", "Who is more romantic?"],
+["Qui dit « on part dans cinq minutes » ?", "Who says “we’re leaving in five minutes”?"],
+["Qui aurait peur dans une maison hantée ?", "Who would be scared in a haunted house?"],
+["Qui connaît toutes les paroles des chansons ?", "Who knows all the words to every song?"],
+["Qui regarde un épisode en cachette ?", "Who secretly watches the next episode?"],
+["Qui fait le plus rire l’autre ?", "Who makes the other laugh more?"],
+["Qui s’inquiète pour tout ?", "Who worries about everything?"],
+["Qui est le plus mauvais perdant ?", "Who is the worse loser?"],
+["Qui a le plus de vêtements ?", "Who has more clothes?"],
+["Qui donne les surnoms les plus bizarres ?", "Who comes up with the weirdest nicknames?"],
+["Qui dit « encore un » devant les desserts ?", "Who says “just one more” around desserts?"],
+["Qui laisse des messages non lus pendant des jours ?", "Who leaves messages unread for days?"],
+["Qui parlerait à un inconnu dans le train ?", "Who would chat to a stranger on the train?"],
+["Qui cuisine le mieux ?", "Who is the better cook?"],
+["Qui fait le plus de grimaces sur les photos ?", "Who pulls more faces in photos?"],
+["Qui a le plus changé l’autre, en bien ?", "Who has changed the other more, for the better?"]];
+// À remplir à la sortie de l'appli (vide = « Cosylov arrive bientôt »).
+const LIEN_IOS = '', LIEN_ANDROID = '';
+const U = new URLSearchParams(location.search), FR = U.get('lang') ? U.get('lang') === 'fr' : /^fr/i.test(navigator.language || 'fr');
+const t = (f, e) => (FR ? f : e), m = document.getElementById('m');
+document.documentElement.lang = FR ? 'fr' : 'en';
+const NB = 12, entier = (k, min, max) => { const x = U.get(k); return /^\d{1,2}$/.test(x || '') && +x >= min && +x <= max ? +x : null; };
+const d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+let serie = entier('s', 1, NB) || (jour % NB) + 1, cible = entier('s', 1, NB) ? entier('n', 0, 5) : null, noms = ['', ''], i = 0, points = 0, choix = [];
+function el(tag, o = {}, ...enfants) { const e = document.createElement(tag); for (const k in o) k.startsWith('on') ? (e[k] = o[k]) : o[k] != null && o[k] !== false && e.setAttribute(k, o[k] === true ? '' : o[k]); e.append(...enfants.filter((x) => x || x === 0)); return e; }
+function voir(plein, ...x) { m.className = plein ? 'plein' : ''; m.replaceChildren(...x.filter(Boolean)); scrollTo(0, 0); }
+const teinte = (n) => 't' + (n === [...noms].sort((a, b) => a.localeCompare(b))[0] ? 0 : 1);
+const question = () => Q[(serie - 1) * 5 + i][FR ? 0 : 1].replace(/ ([?!:;»])/g, '\u00a0$1');
+function debut() {
+  const champs = noms.map((v, k) => el('input', { value: v, maxlength: 20, autocomplete: 'off', oninput: verifier }));
+  const b = el('button', { onclick: () => { noms = champs.map((c) => c.value.trim()); i = points = 0; choisir(0); } }, t('Commencer', 'Start'));
+  function verifier() { const [a, c] = champs.map((x) => x.value.trim().toLowerCase()); b.disabled = !a || !c || a === c; }
+  verifier();
+  voir(false, el('div', { class: 'milieu' }, el('h1', {}, '3, 2, 1'),
+    cible !== null && el('p', { class: 'or' }, t(`Un couple vous défie : il a fait ${cible} sur 5. Faites mieux !`, `A couple challenges you: they got ${cible} out of 5. Beat them!`)),
+    el('p', {}, t('5 questions sur vous deux. Chacun choisit un prénom en secret, puis vos deux réponses apparaissent en même temps.', '5 questions about you two. Each picks a name in secret, then both answers appear at the same time.')),
+    el('div', { class: 'noms' }, el('label', {}, t('Ton prénom', 'Your name'), champs[0]), el('label', {}, t('Son prénom', 'Their name'), champs[1]))),
+    b, el('p', { class: 'doux' }, t('Un seul téléphone suffit. Rien n’est enregistré.', 'One phone is enough. Nothing is saved.')));
+}
+function choisir(k) {
+  voir(false, el('p', { class: 'doux' }, `${i + 1} / 5`), el('div', { class: 'milieu' }, el('p', { class: 'or' }, t(`${noms[k]} choisit, l’autre ne regarde pas`, `${noms[k]} picks, no peeking`)), el('h2', {}, question())),
+    ...noms.map((n) => el('button', { class: 'nom ' + teinte(n), onclick: () => { choix[k] = n; k ? pret() : choisir(1); } }, n)));
+}
+const pret = () => voir(false, el('button', { class: 'pret', onclick: () => compter(3) }, t('Touchez ici, et regardez tous les deux', 'Tap here, and both of you look')));
+function compter(n) { if (!n) return montrer(); voir(false, el('p', { class: 'n' }, String(n))); navigator.vibrate?.(30); setTimeout(() => compter(n - 1), 800); }
+function montrer() {
+  const pareil = choix[0] === choix[1]; if (pareil) points++;
+  voir(true, el('p', { class: 'haut' }, question()), ...choix.map((c, k) => el('div', { class: 'bande ' + teinte(c) }, el('p', {}, t(`${noms[k]} a dit`, `${noms[k]} said`)), el('p', { class: 'nom' + (c.length > 9 ? ' long' : '') }, c))),
+    el('div', { class: 'bas' }, el('h2', {}, pareil ? t('Pareil !', 'Same!') : t('Pas d’accord… expliquez-vous !', 'You disagree… explain yourselves!')), el('button', { onclick: () => { if (i < 4) { i++; choisir(0); } else fin(); } }, i < 4 ? t('Question suivante', 'Next question') : t('Voir notre score', 'See our score'))));
+}
+function fin() {
+  const b = el('button', { onclick: async () => {
+    const url = `https://quotidia-app.github.io/cosylov/3-2-1/?s=${serie}&n=${points}`, texte = t(`On a fait ${points} sur 5 à « 3, 2, 1 ». Vous faites mieux, tous les deux ? Mêmes questions, 2 minutes, rien à installer : ${url}`, `We got ${points} out of 5 at “3, 2, 1”. Can you two beat that? Same questions, 2 minutes, nothing to install: ${url}`);
+    try { if (navigator.share) await navigator.share({ text: texte }); else { await navigator.clipboard.writeText(texte); b.textContent = t('Copié : colle-le dans un message', 'Copied: paste it in a message'); } } catch { /* partage annulé */ }
+  } }, t('Défier un couple d’amis', 'Challenge another couple'));
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), lien = ios ? LIEN_IOS : LIEN_ANDROID;
+  voir(false, el('div', { class: 'milieu' }, el('h1', {}, t(`${points} sur 5`, `${points} of 5`)),
+    el('h2', {}, cible === null ? (points === 5 ? t('Vous êtes d’accord sur tout !', 'You agree on everything!') : points > 2 ? t('Vous vous connaissez bien.', 'You know each other well.') : t('Vous avez de quoi parler ce soir !', 'Plenty to talk about tonight!')) : points > cible ? t(`Vous gagnez ${points} à ${cible} !`, `You win ${points} to ${cible}!`) : points === cible ? t('Égalité !', 'It’s a tie!') : t(`L’autre couple gagne ${cible} à ${points}.`, `The other couple wins ${cible} to ${points}.`)),
+    lien ? el('p', { class: 'doux' }, t('Envie d’une question rien que pour vous deux, chaque soir ?', 'Want a question just for the two of you, every night?')) : el('p', { class: 'doux' }, t('Cosylov, l’appli pour vous deux, arrive bientôt.', 'Cosylov, the app for you two, is coming soon.'))),
+    lien && el('a', { class: 'b', href: lien }, t('Installer Cosylov', 'Get Cosylov')), b,
+    el('button', { class: 's', onclick: () => { serie = (serie % NB) + 1; cible = null; i = points = 0; choisir(0); } }, t('Encore 5 questions', '5 more questions')));
+}
+debut();
+</script></body></html>
