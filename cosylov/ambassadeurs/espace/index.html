@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Mon espace ambassadeur · Cosylov</title>
-<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script><script src="extraire.js"></script><script src="qrcode.js"></script><script src="facons.js"></script>
+<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script><script src="extraire.js"></script><script src="qrcode.js"></script><script src="facons.js"></script><script src="defis.js"></script>
 </head>
 <body><main><div class="langue"><a href="../">Cosylov</a><button id="langue" class="second" type="button"></button></div>
 <div id="page"><p class="doux">…</p></div></main>
@@ -67,6 +67,17 @@ function carteEtape(d) {
     : c < haut && n >= 10 && el('p', {}, t(`Avec ${haut} ventes confirmées, on t’aide aussi à lancer ton activité : 50 € pour démarrer, une activité qui te correspond et un plan pour ton premier client. `, `With ${haut} confirmed sales, we also help you start your own activity: €50 to begin, an idea that suits you and a plan for your first client. `), el('a', { href: '../lancer/' }, t('Regarder les activités', 'Look at the activities')));
   return el('div', { class: 'carte etape' }, el('p', { class: 'doux' }, t('Ta prochaine étape', 'Your next step')), el('h3', {}, titre), but > 0 && el('progress', { max: but, value: fait, 'aria-label': `${fait} / ${but}` }), el('p', {}, texte), n < 1 && fac && planFacon(fac), apres, plus && el('div', { class: 'rang' }, plus));
 }
+/** Défi de la semaine : un total commun, sans classement ni argent. N'apparaît que si la gestion l'a allumé. */
+function blocDefi(x) {
+  if (!x || !x.ouvert) return null;
+  const f = DEFIS[((x.numero % DEFIS.length) + DEFIS.length) % DEFIS.length], m = el('p', { class: 'msg', role: 'status' }), gagne = x.total >= x.but, n = Math.min(x.total, x.but);
+  const dire = (v) => async (e) => { e.target.disabled = true; try { const r = await rpc('amb_defi', { p_cle: K, p_nombre: v }); if (r.erreur) throw 0; bloc.replaceWith(blocDefi(r)); } catch { e.target.disabled = false; m.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); } };
+  const bloc = el('div', { class: 'carte', id: 'defi' }, el('p', { class: 'doux' }, t('Le défi de la semaine, tous ensemble', 'This week’s challenge, all together')), el('h3', {}, t(...f.nom)), el('p', {}, t(...f.dit)), f.lien && el('p', {}, el('a', { href: f.lien, target: '_blank', rel: 'noopener' }, t('Ouvrir le jeu', 'Open the game'))),
+    el('progress', { max: x.but, value: n, 'aria-label': `${x.total} / ${x.but}` }), el('p', {}, el('strong', {}, gagne ? t(`Réussi ! ${x.total} couples, le but était ${x.but}`, `Done! ${x.total} couples, the goal was ${x.but}`) : t(`${x.total} couple${x.total > 1 ? 's' : ''} sur ${x.but}`, `${x.total} of ${x.but} couples`)), x.gens > 0 ? t(`, grâce à ${x.gens} ambassadeur${x.gens > 1 ? 's' : ''}`, `, thanks to ${x.gens} ambassador${x.gens > 1 ? 's' : ''}`) : ''),
+    el('div', { class: 'rang' }, x.moi < 20 && el('button', { type: 'button', onclick: dire(x.moi + 1) }, t('+ 1 couple', '+ 1 couple')), x.moi > 0 && el('button', { type: 'button', class: 'second', onclick: dire(x.moi - 1) }, t('Corriger', 'Undo one'))), x.moi > 0 && el('p', { class: 'doux' }, t(`Toi : ${x.moi} cette semaine. Merci !`, `You: ${x.moi} this week. Thank you!`)),
+    x.avant && el('p', { class: 'doux' }, t(`La semaine dernière : ${x.avant.total} couples sur ${x.avant.but}.`, `Last week: ${x.avant.total} of ${x.avant.but} couples.`)), el('p', { class: 'doux' }, t('C’est facultatif. Si tu parles de ton code, dis que tu touches une commission.', 'It’s optional. If you mention your code, say that you earn a commission.')), m);
+  return bloc;
+}
 const blocArgent = () => el('details', { class: 'carte' }, el('summary', {}, el('strong', {}, t('Quand est-ce que je reçois mon argent ?', 'When do I get my money?'))),
   el('p', {}, t('Environ 2 mois après la vente. Le magasin d’applications doit d’abord nous payer, et le client peut encore se faire rembourser.', 'About 2 months after the sale. The app store has to pay us first, and the customer can still get a refund.')),
   el('p', {}, t('Exemple : tu vends le 10 février, tu es payé vers le 15 avril. Ensuite, si tu vends chaque mois, tu es payé chaque mois.', 'Example: you sell on 10 February, you’re paid around 15 April. After that, if you sell every month, you’re paid every month.')),
@@ -103,6 +114,7 @@ async function charger() {
   if (!K) { afficher(page, el('h1', {}, t('Mon espace', 'My space')), el('p', {}, t('Ouvre cette page avec ton lien personnel, reçu à l’inscription. Tu l’as perdu ? Écris à complicesappcontact@gmail.com depuis l’adresse de ton inscription.', 'Open this page with the personal link you got when signing up. Lost it? Email complicesappcontact@gmail.com from the address you signed up with.'))); return; }
   let d;
   try { d = await rpc('amb_espace', { p_cle: K }); } catch (e) { afficher(page, el('p', { class: 'carte' }, e.refus ? t('Ce lien personnel n’est pas reconnu.', 'This personal link isn’t recognised.') : t('Impossible de charger ton espace. Vérifie ta connexion et recharge.', 'Your space could not load. Check your connection and reload.'))); return; }
+  const defi = d.actif && await rpc('amb_defi', { p_cle: K }).catch(() => null);
   const business = d.actif && await rpc('fam_etat').then((x) => x.ouvert, () => false); // ouvert seulement quand Emmanuel l'ouvre dans la gestion
   const manque = Math.max(0, d.reglages.videos_pour_acces - d.verifiees);
   const leg = el('textarea', { id: 'leg', maxlength: 3000 }); leg.value = legendes(d.code)[0];
@@ -147,6 +159,7 @@ async function charger() {
   afficher(page, el('h1', {}, t(`Bonjour ${d.prenom}`, `Hello ${d.prenom}`)),
     !d.actif && el('div', { class: 'carte' }, el('p', { class: 'etat non' }, t('Ton code est suspendu', 'Your code is suspended')), el('p', {}, d.motif || '')),
     d.actif && carteEtape(d),
+    blocDefi(defi),
     d.actif && nVentes(d) > 0 && ('facon' in d) && (d.facon ? blocFacon(d) : choisirFacon(d)),
     d.actif && nVentes(d) < 1 && d.facon && blocFacon(d),
     business && el('a', { class: 'carte', style: 'display:block;text-decoration:none', href: '../../business/' }, el('h3', {}, 'Cosylov Business'), el('p', { style: 'margin-bottom:0;color:var(--texte)' }, t('Trouver de l’aide et travailler à plusieurs', 'Find help and work together'))),
