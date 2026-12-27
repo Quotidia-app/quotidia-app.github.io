@@ -30,6 +30,21 @@ function boutonCopier(texte, nom) {
   } }, nom);
   return b;
 }
+/** Une photo choisie, réduite et refaite en JPEG (le lieu et l'heure cachés dans le fichier disparaissent). `lire()` = base64, ou null. */
+function choixPhoto(nom) {
+  let data = null; const vue = el('img', { alt: t('Ta photo', 'Your photo'), hidden: true, style: 'max-width:100%;border-radius:12px;margin-top:10px' }), m = el('p', { class: 'msg', role: 'status' });
+  const f = el('input', { type: 'file', accept: 'image/*', style: 'display:block;max-width:100%;margin-top:6px', onchange: async () => {
+    data = null; vue.hidden = true; m.textContent = ''; const x = f.files[0]; if (!x) return;
+    try {
+      const i = await createImageBitmap(x), r = Math.min(1, 1000 / Math.max(i.width, i.height)), c = el('canvas', { width: Math.round(i.width * r), height: Math.round(i.height * r) });
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let q = 0.75, u = c.toDataURL('image/jpeg', q); while (u.length > 380000 && q > 0.3) { q -= 0.15; u = c.toDataURL('image/jpeg', q); }
+      data = u.split(',')[1]; vue.src = u; vue.hidden = false;
+    } catch { m.textContent = t('Cette photo ne s’ouvre pas. Essaie avec une autre.', 'This photo won’t open. Try another one.'); }
+  } });
+  return { bloc: el('label', {}, nom, f, vue, m), lire: () => data };
+}
+const photo = (x, dit) => x && el('figure', { style: 'margin:12px 0' }, el('img', { src: `data:image/jpeg;base64,${x}`, alt: dit, style: 'max-width:100%;border-radius:12px;display:block' }), el('figcaption', { class: 'doux' }, dit));
+const etoiles = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 /** Clé personnelle : dans l'adresse après « # » (jamais envoyée au site), puis gardée sur ce téléphone. */
 function cle(nom) {
   const h = location.hash.slice(1).trim();
