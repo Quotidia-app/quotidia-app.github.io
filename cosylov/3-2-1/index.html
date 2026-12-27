@@ -28,6 +28,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FAF4
 </style>
 </head>
 <body><main id="m" aria-live="polite"></main>
+<script src="../appli.js"></script>
 <script>
 // Mêmes questions, même ordre que src/content/trois.ts de l'appli : changer les deux en même temps.
 const Q = [["Qui dit « j’arrive » et met encore vingt minutes ?", "Who says “I’m on my way” and takes another twenty minutes?"],
@@ -90,8 +91,6 @@ const Q = [["Qui dit « j’arrive » et met encore vingt minutes ?", "Who says 
 ["Qui cuisine le mieux ?", "Who is the better cook?"],
 ["Qui fait le plus de grimaces sur les photos ?", "Who pulls more faces in photos?"],
 ["Qui a le plus changé l’autre, en bien ?", "Who has changed the other more, for the better?"]];
-// À remplir à la sortie de l'appli (vide = « Cosylov arrive bientôt »).
-const LIEN_IOS = '', LIEN_ANDROID = '';
 const U = new URLSearchParams(location.search), FR = U.get('lang') ? U.get('lang') === 'fr' : /^fr/i.test(navigator.language || 'fr');
 const t = (f, e) => (FR ? f : e), m = document.getElementById('m');
 document.documentElement.lang = FR ? 'fr' : 'en';
@@ -155,7 +154,7 @@ function fin() {
     const url = `https://quotidia-app.github.io/cosylov/3-2-1/?s=${serie}&n=${points}`, texte = t(`On a fait ${points} sur 5 à « 3, 2, 1 ». Vous faites mieux, tous les deux ? Mêmes questions, 2 minutes, rien à installer : ${url}`, `We got ${points} out of 5 at “3, 2, 1”. Can you two beat that? Same questions, 2 minutes, nothing to install: ${url}`);
     partager(texte, b);
   } }, t('Défier un couple d’amis', 'Challenge another couple'));
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), lien = ios ? LIEN_IOS : LIEN_ANDROID;
+  const lien = lienAppli();
   voir(false, el('div', { class: 'milieu' }, el('h1', {}, t(`${points} sur 5`, `${points} of 5`)),
     el('h2', {}, cible === null ? (points === 5 ? t('Vous êtes d’accord sur tout !', 'You agree on everything!') : points > 2 ? t('Vous vous connaissez bien.', 'You know each other well.') : t('Vous avez de quoi parler ce soir !', 'Plenty to talk about tonight!')) : points > cible ? t(`Vous gagnez ${points} à ${cible} !`, `You win ${points} to ${cible}!`) : points === cible ? t('Égalité !', 'It’s a tie!') : t(`L’autre couple gagne ${cible} à ${points}.`, `The other couple wins ${cible} to ${points}.`)),
     lien ? el('p', { class: 'doux' }, t('Envie d’une question rien que pour vous deux, chaque soir ?', 'Want a question just for the two of you, every night?')) : el('p', { class: 'doux' }, t('Cosylov, l’appli pour vous deux, arrive bientôt.', 'Cosylov, the app for you two, is coming soon.'))),

@@ -25,15 +25,13 @@ small{color:#CDB7AD}
 <p><small id="n">Si le bouton 2 ne fait rien, ouvrez Cosylov et mettez ce code dans la case du tout premier écran :</small></p>
 <div class="code" id="code"></div>
 </main>
+<script src="../appli.js"></script>
 <script>
-// Lien App Store : à remplir quand l'appli iPhone sera publiée (vide = page de Cosylov).
-var LIEN_IOS = '';
-var LIEN_ANDROID = 'https://play.google.com/store/apps/details?id=com.complices.app';
+// Liens d'installation : dans ../appli.js (vides = page de Cosylov).
 var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 var $ = function (i) { return document.getElementById(i); };
 if (c) { $('code').textContent = c.replace(/(.{4})(?=.)/g, '$1-'); $('ouvrir').href = 'complices://lier?c=' + c; }
-if (/android/i.test(navigator.userAgent)) $('installer').href = LIEN_ANDROID;
-else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && LIEN_IOS) $('installer').href = LIEN_IOS;
+if (lienAppli()) $('installer').href = lienAppli();
 var T = {
   en: ['Your partner is waiting for you', 'One question every night. You both answer, then discover each other’s reply.', '1. Install Cosylov', '2. Open and link us', 'If button 2 does nothing, open Cosylov and enter this code in the box on the very first screen:'],
   es: ['Tu pareja te espera', 'Una pregunta cada noche. Cada uno responde y luego descubrís la respuesta del otro.', '1. Instalar Cosylov', '2. Abrir y conectarnos', 'Si el botón 2 no hace nada, abre Cosylov y escribe este código en la casilla de la primera pantalla:'],

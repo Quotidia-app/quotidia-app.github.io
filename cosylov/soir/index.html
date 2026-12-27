@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2A0E15">
+<title>Une question pour vous deux · Cosylov</title>
+<meta property="og:title" content="Une question pour vous deux"><meta property="og:description" content="Réponds ici, sans rien installer. Puis découvre la réponse de l’autre.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#2A0E15;color:#FAF4EE;font:18px/1.5 system-ui,-apple-system,sans-serif}
+main{min-height:100vh;min-height:100dvh;max-width:480px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+h1{font:400 31px/1.3 Georgia,serif;margin:0;text-wrap:balance}p{margin:0}
+.marque{color:#E7C07E;font-weight:700;font-size:16px}.doux{color:#E0CBCB;font-size:16px}
+textarea{width:100%;min-height:170px;font:18px/1.5 system-ui;padding:16px;border-radius:20px;border:1px solid #A98489;background:#3A1620;color:#FAF4EE;resize:vertical}
+button,a.b{display:block;width:100%;text-align:center;font:700 18px/1.3 system-ui,-apple-system,sans-serif;border:0;border-radius:999px;padding:17px 20px;background:#D9A657;color:#2A0E15;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}a{color:#E7C07E}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #FAF4EE;outline-offset:3px}
+.pousse{flex:1}.carte{background:#4A1622;border-radius:26px;padding:24px;display:grid;gap:8px}.carte b{color:#E7C07E}.dite{font:400 23px/1.4 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.moi{background:none;border:1px solid #7A4A53}.moi .dite{font-size:18px}
+.fermee{min-height:260px;place-content:center;text-align:center;width:100%;color:#FAF4EE;font-weight:400}.fermee .dite{font-size:27px}
+.msg{color:#FFC9B8}.bas{border-top:1px solid #6B3A45;padding-top:16px;display:grid;gap:12px}
+</style>
+</head>
+<body><main id="m" aria-live="polite"></main>
+<script src="../appli.js"></script>
+<script>
+// UN SEUL LIEN, envoyé une fois : …/soir/#c=CODE. Même chiffrement et même serveur que l'appli (src/features/lien/ : lien.ts, chiffre.ts, soirsWeb.ts).
+// Le code reste après le #, il n'arrive jamais au site. Le serveur ne reçoit qu'une empreinte et des textes chiffrés.
+const BASE = window.COSY_TEST || 'https://c--2e017ad2-7e54-440b-aa70-7b4ca24e52b8-prod.lovable.cloud', PUB = 'sb_publishable_LR76JRiR7bUgZ97zf3cVyQ_tfF4fGfC';
+const JOUR_WEB = '1200-01-01', PASSE = '\u2063';
+const T = {
+  fr: ['Cette page a besoin du lien complet. Redemande-le à la personne qui te l’a envoyé.', 'Ce lien ne marche plus. Demande-en un nouveau.', 'Pas de connexion. Réessaie dans un instant.', 'Réessayer', '{0} n’a pas ouvert Cosylov depuis 2 jours. Dis-lui de l’ouvrir, et la question reviendra ici.', '{0} a déjà répondu. À toi, et tu découvriras sa réponse.', 'Réponds en premier : {0} ne verra ta réponse qu’après avoir répondu aussi.', 'Ta réponse', 'Écris ta réponse…', 'Envoyer ma réponse', 'C’est envoyé', 'Reviens sur ce même lien un peu plus tard : la réponse de {0} s’affichera ici.', 'La réponse de {0}', 'Touche pour la découvrir', 'Toi', 'Et maintenant, posez le téléphone et parlez-en.', 'Demain, une nouvelle question sur ce même lien. Garde-le !', 'Chiffré : seulement vous deux pouvez lire vos réponses.', 'Tu as déjà répondu {0} soirs. Avec l’appli, tu reçois un rappel le soir, et vos réponses sont gardées.', 'Installer Cosylov', 'J’ai déjà l’appli : relier nos téléphones', 'L’appli arrive bientôt. En attendant, tout se passe ici.', 'ton ou ta partenaire', 'Une question pour vous deux'],
+  en: ['This page needs the full link. Ask the person who sent it to you.', 'This link no longer works. Ask for a new one.', 'No connection. Try again in a moment.', 'Try again', '{0} hasn’t opened Cosylov for 2 days. Ask them to open it and the question will come back here.', '{0} has already answered. Your turn, then you’ll see their answer.', 'Go first: {0} will only see your answer after answering too.', 'Your answer', 'Write your answer…', 'Send my answer', 'It’s sent', 'Come back to this same link a little later: {0}’s answer will show up here.', '{0}’s answer', 'Tap to reveal it', 'You', 'Now put the phone down and talk about it.', 'Tomorrow, a new question on this same link. Keep it!', 'Encrypted: only the two of you can read your answers.', 'You’ve answered {0} nights already. With the app, you get a reminder in the evening and your answers are kept.', 'Get Cosylov', 'I already have the app: link our phones', 'The app is coming soon. Until then, everything happens here.', 'your partner', 'A question for the two of you'],
+  es: ['Esta página necesita el enlace completo. Pídeselo a la persona que te lo envió.', 'Este enlace ya no funciona. Pide uno nuevo.', 'Sin conexión. Inténtalo de nuevo en un momento.', 'Reintentar', '{0} no ha abierto Cosylov en 2 días. Pídele que lo abra y la pregunta volverá aquí.', '{0} ya ha respondido. Te toca, y luego verás su respuesta.', 'Responde primero: {0} solo verá tu respuesta después de responder también.', 'Tu respuesta', 'Escribe tu respuesta…', 'Enviar mi respuesta', 'Enviada', 'Vuelve a este mismo enlace un poco más tarde: la respuesta de {0} aparecerá aquí.', 'La respuesta de {0}', 'Toca para descubrirla', 'Tú', 'Y ahora, dejad el teléfono y habladlo.', 'Mañana, una nueva pregunta en este mismo enlace. ¡Guárdalo!', 'Cifrado: solo vosotros dos podéis leer vuestras respuestas.', 'Ya has respondido {0} noches. Con la app recibes un recordatorio por la noche y vuestras respuestas se guardan.', 'Instalar Cosylov', 'Ya tengo la app: conectar nuestros teléfonos', 'La app llega pronto. Mientras tanto, todo ocurre aquí.', 'tu pareja', 'Una pregunta para vosotros dos'],
+  pt: ['Esta página precisa do link completo. Pede-o à pessoa que to enviou.', 'Este link já não funciona. Pede um novo.', 'Sem ligação. Tenta novamente daqui a pouco.', 'Tentar de novo', '{0} não abre o Cosylov há 2 dias. Pede-lhe que o abra e a pergunta volta aqui.', '{0} já respondeu. É a tua vez, e depois vês a resposta.', 'Responde primeiro: {0} só verá a tua resposta depois de responder também.', 'A tua resposta', 'Escreve a tua resposta…', 'Enviar a minha resposta', 'Está enviada', 'Volta a este mesmo link um pouco mais tarde: a resposta de {0} aparecerá aqui.', 'A resposta de {0}', 'Toca para descobrir', 'Tu', 'E agora, pousem o telemóvel e falem sobre isso.', 'Amanhã, uma nova pergunta neste mesmo link. Guarda-o!', 'Cifrado: só vocês dois podem ler as vossas respostas.', 'Já respondeste {0} noites. Com a app, recebes um lembrete à noite e as vossas respostas ficam guardadas.', 'Instalar o Cosylov', 'Já tenho a app: ligar os nossos telemóveis', 'A app chega em breve. Até lá, tudo acontece aqui.', 'o teu par', 'Uma pergunta para vocês dois'],
+  de: ['Diese Seite braucht den vollständigen Link. Bitte die Person darum, die ihn dir geschickt hat.', 'Dieser Link funktioniert nicht mehr. Bitte um einen neuen.', 'Keine Verbindung. Versuch es gleich noch einmal.', 'Erneut versuchen', '{0} hat Cosylov seit 2 Tagen nicht geöffnet. Bitte {0}, es zu öffnen, dann ist die Frage wieder hier.', '{0} hat schon geantwortet. Du bist dran, dann siehst du die Antwort.', 'Fang an: {0} sieht deine Antwort erst nach der eigenen.', 'Deine Antwort', 'Schreib deine Antwort…', 'Antwort senden', 'Gesendet', 'Komm später auf diesen Link zurück: Die Antwort von {0} erscheint hier.', 'Die Antwort von {0}', 'Tippen zum Aufdecken', 'Du', 'Und jetzt legt das Handy weg und redet darüber.', 'Morgen gibt es hier unter demselben Link eine neue Frage. Behalte ihn!', 'Verschlüsselt: Nur ihr zwei könnt eure Antworten lesen.', 'Du hast schon an {0} Abenden geantwortet. Mit der App wirst du abends erinnert, und eure Antworten bleiben erhalten.', 'Cosylov installieren', 'Ich habe die App schon: Handys verbinden', 'Die App kommt bald. Bis dahin passiert alles hier.', 'dein Schatz', 'Eine Frage für euch zwei'],
+  it: ['Questa pagina ha bisogno del link completo. Chiedilo a chi te l’ha inviato.', 'Questo link non funziona più. Chiedine uno nuovo.', 'Nessuna connessione. Riprova tra poco.', 'Riprova', '{0} non apre Cosylov da 2 giorni. Chiedi di aprirlo e la domanda tornerà qui.', '{0} ha già risposto. Tocca a te, poi scoprirai la risposta.', 'Rispondi per primo: {0} vedrà la tua risposta solo dopo aver risposto.', 'La tua risposta', 'Scrivi la tua risposta…', 'Invia la mia risposta', 'Inviata', 'Torna su questo stesso link più tardi: la risposta di {0} apparirà qui.', 'La risposta di {0}', 'Tocca per scoprirla', 'Tu', 'E ora posate il telefono e parlatene.', 'Domani, una nuova domanda su questo stesso link. Conservalo!', 'Cifrato: solo voi due potete leggere le vostre risposte.', 'Hai già risposto {0} sere. Con l’app ricevi un promemoria la sera e le vostre risposte restano salvate.', 'Installa Cosylov', 'Ho già l’app: colleghiamo i telefoni', 'L’app arriva presto. Intanto, succede tutto qui.', 'la tua metà', 'Una domanda per voi due'],
+};
+const m = document.getElementById('m'); let lang = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (!T[lang]) lang = 'en';
+const t = (n, v) => { const x = T[lang][n].split('{0}').join(v ?? ''); return x[0].toUpperCase() + x.slice(1); }; document.documentElement.lang = lang; document.title = `${t(23)} · Cosylov`;
+const code = ((/[#&]c=([A-Za-z0-9-]{12,16})/.exec(location.hash) || [])[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const mem = { lire: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ecrire: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navigation privée */ } } };
+const deux = (n) => String(n).padStart(2, '0'), auj = () => { const d = new Date(); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`; };
+function el(tag, o = {}, ...x) { const e = document.createElement(tag); for (const k in o) k.startsWith('on') ? (e[k] = o[k]) : o[k] != null && o[k] !== false && e.setAttribute(k, o[k] === true ? '' : o[k]); e.append(...x.filter((y) => y || y === 0)); return e; }
+let minuteur; const voir = (...x) => { clearInterval(minuteur); m.replaceChildren(el('p', { class: 'marque' }, 'Cosylov'), ...x.filter(Boolean)); };
+let jeton, cle;
+async function preparer() {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-512', new TextEncoder().encode('complices|' + code)));
+  jeton = [...h.slice(0, 32)].map((b) => b.toString(16).padStart(2, '0')).join(''); cle = await crypto.subtle.importKey('raw', h.slice(32, 64), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function sceller(texte) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cle, new TextEncoder().encode(texte))), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); let s = ''; o.forEach((b) => { s += String.fromCharCode(b); }); return 'g1.' + btoa(s); }
+async function ouvrir(x) { try { const o = Uint8Array.from(atob(x.slice(3)), (c) => c.charCodeAt(0)); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12) }, cle, o.slice(12))); } catch { return null; } }
+async function rpc(f, corps) {
+  const r = await fetch(`${BASE}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_jeton: jeton, ...corps }) }), x = await r.text();
+  if (!r.ok) throw Object.assign(new Error('rpc'), { inconnu: /lien inconnu/.test(x) });
+  return x ? JSON.parse(x) : null;
+}
+const envoyer = async (jour, texte) => rpc('reponse_envoyer', { p_jour: jour, p_qui: 'b', p_contenu: await sceller(texte) });
+async function lire(jour) { const r = await rpc('reponses_lire', { p_jour: jour, p_qui: 'b' }); return r && { moi: r.moi, pret: r.autre_a_repondu, autre: r.autre ? await ouvrir(r.autre) : null }; }
+
+let P, jour, nom;
+const CLE = 'cosy.soirs.' + code.slice(0, 4), miens = () => mem.lire(CLE) || {};
+const invite = () => {
+  const n = Object.keys(miens()).length, lien = lienAppli();
+  return el('div', { class: 'bas' }, n >= 3 && lien && el('p', {}, t(18, n)), n >= 3 && lien && el('a', { class: 'b', href: lien }, t(19)), !lien ? el('p', { class: 'doux' }, t(21)) : el('a', { href: `../lier/?c=${code}` }, t(20)), el('p', { class: 'doux' }, t(17)));
+};
+const souci = (n, encore) => voir(el('h1', {}, t(23)), el('p', {}, t(n, nom)), encore && el('button', { onclick: demarrer }, t(3)));
+async function demarrer() {
+  if (code.length !== 12) return souci(0);
+  voir(el('p', { class: 'doux' }, '…'));
+  try {
+    if (!cle) await preparer();
+    jour = auj();
+    await envoyer(JOUR_WEB, '.'); // marque : « l'autre a ouvert le lien », et droit de lire les questions laissées par l'appli
+    const r = await lire(JOUR_WEB); P = null;
+    try { P = JSON.parse(r.autre); } catch { /* pas de questions */ }
+    nom = (P && P.a) || mem.lire(CLE + '.nom') || T[lang][22]; if (P && P.a) mem.ecrire(CLE + '.nom', P.a);
+    if (!P || !P.q || typeof P.q[jour] !== 'string') return souci(4, true);
+    suite(await lire(jour));
+  } catch (e) { nom = nom || T[lang][22]; souci(e.inconnu ? 1 : 2, !e.inconnu); }
+}
+const titre = () => el('h1', { lang: P.l }, P.q[jour].replace(/ ([?!:;»])/g, '\u00a0$1'));
+function suite(e) {
+  if (!e) return souci(1);
+  if (!e.moi) return ecrire(e.pret);
+  if (e.autre) return decouvrir(e.autre);
+  voir(titre(), el('div', { class: 'carte' }, el('p', { class: 'dite' }, t(10)), el('p', { class: 'doux' }, t(11, nom))), mien(), el('div', { class: 'pousse' }), invite());
+  minuteur = setInterval(async () => { if (document.hidden) return; const x = await lire(jour).catch(() => null); if (x && x.autre) decouvrir(x.autre); }, 15000);
+}
+const mien = () => { const x = miens()[jour]; return x && el('div', { class: 'carte moi' }, el('b', {}, t(14)), el('p', { class: 'dite' }, x)); };
+function ecrire(pret) {
+  const z = el('textarea', { maxlength: 600, 'aria-label': t(7), placeholder: t(8), oninput: () => { b.disabled = !z.value.trim(); } }), msg = el('p', { class: 'msg', role: 'status' });
+  const b = el('button', { disabled: true, onclick: async () => {
+    b.disabled = true; msg.textContent = ''; const x = z.value.trim();
+    try { await envoyer(jour, x); mem.ecrire(CLE, { ...miens(), [jour]: x }); suite(await lire(jour)); scrollTo(0, 0); } catch { msg.textContent = t(2); b.disabled = false; }
+  } }, t(9));
+  voir(titre(), el('p', { class: pret ? '' : 'doux' }, t(pret ? 5 : 6, nom)), z, b, msg, el('div', { class: 'pousse' }), invite());
+}
+function decouvrir(texte) {
+  voir(titre(), el('button', { class: 'carte fermee', onclick: () => {
+    voir(titre(), el('div', { class: 'carte' }, el('b', {}, nom), el('p', { class: 'dite', lang: P.l }, texte.startsWith(PASSE) ? texte.slice(1) : lang === 'fr' ? `«\u00a0${texte}\u00a0»` : `“${texte}”`)), mien(), el('p', {}, t(15)), el('p', { class: 'doux' }, t(16)), el('div', { class: 'pousse' }), invite()); scrollTo(0, 0);
+  } }, el('span', { class: 'dite' }, t(12, nom)), el('span', { class: 'doux' }, t(13))));
+}
+demarrer();
+addEventListener('hashchange', () => location.reload());
+// Le téléphone garde souvent l'onglet ouvert : le lendemain, on montre la nouvelle question.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && jour && jour !== auj()) demarrer(); });
+</script>
+</body></html>
