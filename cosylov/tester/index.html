@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>On cherche 30 couples · Cosylov</title>
+<meta name="description" content="Teste Cosylov à deux pendant 14 jours, avant tout le monde : une question chaque soir, et la réponse de l’autre se découvre après la tienne.">
+<link rel="stylesheet" href="../ambassadeurs/style.css"><script src="../ambassadeurs/commun.js"></script>
+</head>
+<body><main><div class="langue"><a href="../">Cosylov</a><button id="langue" class="second" type="button"></button></div><div id="page"></div></main>
+<script>
+// Couples testeurs : inscription, avis après 14 jours, effacement. Base : docs/testeurs/testeurs.sql (dépôt Cosylov). E-mails : robot « Ambassadeurs ».
+const Q = new URLSearchParams(location.search), page = $('#page'), J = (/^[0-9a-f]{64}$/.exec(location.hash.slice(1)) || [])[0], AIDE = 'complicesappcontact@gmail.com';
+document.title = t('On cherche 30 couples · Cosylov', 'We’re looking for 30 couples · Cosylov');
+const RATE = t('Ça n’a pas marché. Vérifie ta connexion et réessaie.', 'That didn’t work. Check your connection and try again.');
+const ERR = { prenom: t('Écris ton prénom.', 'Enter your first name.'), email: t('Écris une adresse e-mail complète.', 'Enter a full email address.'), telephones: t('Choisis vos téléphones.', 'Choose your phones.'), majeurs: t('Il faut avoir 18 ans tous les deux.', 'You must both be 18 or over.'), ferme: t('Les inscriptions sont terminées. Merci !', 'Sign-ups are closed. Thank you!'), trop: t('Beaucoup de monde en ce moment. Réessaie dans une heure.', 'Very busy right now. Try again in an hour.'), choix: t('Réponds aux deux premières questions.', 'Answer the first two questions.') };
+const choix = (nom, liste) => liste.map(([v, x]) => el('label', { class: 'coche', style: 'margin:10px 0' }, el('input', { type: 'radio', name: nom, value: v }), x)), pris = (nom) => document.querySelector(`input[name=${nom}]:checked`)?.value || null;
+function envoyer(nom, faire, apres) {
+  const m = el('p', { class: 'msg', role: 'status' }), b = el('button', { type: 'submit' }, nom);
+  return [async (e) => { e.preventDefault(); b.disabled = true; m.textContent = ''; try { const r = await faire(); if (r.erreur || r.ok === false) { m.textContent = ERR[r.erreur] || RATE; b.disabled = false; } else { afficher(page, ...apres); scrollTo(0, 0); } } catch (x) { m.textContent = x.absent ? t('Les inscriptions ouvrent très bientôt. Reviens demain !', 'Sign-ups open very soon. Come back tomorrow!') : RATE; b.disabled = false; } }, el('div', { style: 'margin-top:18px' }, b, m)];
+}
+function inscription() {
+  const prenom = el('input', { type: 'text', id: 'prenom', maxlength: 40, autocomplete: 'given-name' }), mail = el('input', { type: 'email', id: 'mail', maxlength: 200, autocomplete: 'email' }), age = el('input', { type: 'checkbox', id: 'age' });
+  const [go, bouton] = envoyer(t('On veut tester', 'We want to test it'), () => rpc('cosy_test_inscrire', { p_prenom: prenom.value, p_email: mail.value.trim(), p_telephones: pris('tel') || '', p_majeurs: age.checked, p_langue: L }), [
+    el('h1', {}, t('C’est noté !', 'You’re in!')), el('p', {}, t('Parles-en à ton ou ta partenaire : il faut être deux. On t’envoie le lien par e-mail dès que le test commence.', 'Tell your partner: it takes two. We’ll email you the link as soon as the test starts.')), el('p', { class: 'doux' }, t('Regarde aussi dans tes courriers indésirables.', 'Check your spam folder too.'))]);
+  afficher(page, el('h1', {}, t('On cherche 30 couples pour tester Cosylov', 'We’re looking for 30 couples to test Cosylov')), el('p', {}, t('Chaque soir, vous recevez la même question. Chacun répond sur son téléphone, et vous découvrez la réponse de l’autre après avoir donné la vôtre.', 'Every evening, you both get the same question. You each answer on your own phone, and discover the other’s answer once you’ve given yours.')),
+    el('div', { class: 'carte' }, el('ul', {}, el('li', {}, t('14 jours, gratuit, quelques minutes par soir.', '14 days, free, a few minutes each evening.')), el('li', {}, t('Vous l’utilisez comme vous voulez, sans obligation.', 'Use it however you like, with no obligation.')), el('li', {}, t('À la fin, 4 petites questions. Un avis négatif nous aide autant qu’un bon.', 'At the end, 4 short questions. A negative review helps us as much as a good one.')))),
+    el('form', { novalidate: true, onsubmit: go }, el('label', { for: 'prenom' }, t('Ton prénom', 'Your first name')), prenom, el('label', { for: 'mail' }, t('Ton e-mail', 'Your email')), mail,
+      el('fieldset', { style: 'border:0;padding:0;margin:18px 0 0' }, el('legend', { style: 'font-weight:600;padding:0' }, t('Vos téléphones', 'Your phones')), ...choix('tel', [['iphone', t('Deux iPhone', 'Two iPhones')], ['android', t('Deux Android (Samsung, Xiaomi…)', 'Two Android phones (Samsung, Xiaomi…)')], ['mixte', t('Un iPhone et un Android', 'One iPhone and one Android')]])),
+      el('label', { class: 'coche', style: 'margin-top:14px' }, age, t('Nous avons tous les deux 18 ans ou plus.', 'We are both 18 or over.')), bouton),
+    el('p', { class: 'doux' }, t('Ton prénom et ton e-mail servent seulement à ce test (LKStudio, Belgique) et sont effacés à la fin. Tu peux les effacer avant, avec le lien en bas de chaque e-mail. ', 'Your first name and email are used only for this test (LKStudio, Belgium) and deleted at the end. You can delete them sooner with the link at the bottom of every email. '), el('a', { href: '../confidentialite/' }, t('Confidentialité', 'Privacy'))));
+}
+function avis() {
+  const aime = el('textarea', { id: 'aime', maxlength: 600 }), gene = el('textarea', { id: 'gene', maxlength: 600 });
+  const [go, bouton] = envoyer(t('Envoyer', 'Send'), () => rpc('cosy_test_avis', { p_jeton: J, p_manque: pris('manque'), p_paierait: pris('paie'), p_aime: aime.value, p_gene: gene.value }), [el('h1', {}, t('Merci à vous deux !', 'Thank you both!')), el('p', {}, t('Votre avis va vraiment servir. Vous pouvez garder l’appli.', 'Your answers will really help. You can keep the app.'))]);
+  afficher(page, el('h1', {}, t('Alors, ces 14 jours ?', 'So, how were the 14 days?')), el('p', {}, t('Réponds franchement, même si c’est non.', 'Be honest, even if it’s a no.')),
+    el('form', { novalidate: true, onsubmit: go }, el('fieldset', { style: 'border:0;padding:0;margin:14px 0' }, el('legend', { style: 'font-weight:600;padding:0' }, t('Si on vous retirait Cosylov demain, ça vous manquerait ?', 'If we took Cosylov away tomorrow, would you miss it?')), ...choix('manque', [['oui', t('Oui, beaucoup', 'Yes, a lot')], ['peu', t('Un peu', 'A little')], ['non', t('Non', 'No')]])),
+      el('fieldset', { style: 'border:0;padding:0;margin:14px 0' }, el('legend', { style: 'font-weight:600;padding:0' }, t('Est-ce que vous paieriez 34,99 € par an, pour vous deux ?', 'Would you pay €34.99 a year, for both of you?')), ...choix('paie', [['oui', t('Oui', 'Yes')], ['peut_etre', t('Peut-être', 'Maybe')], ['non', t('Non', 'No')]])),
+      el('label', { for: 'aime' }, t('Qu’est-ce qui vous a donné envie de revenir ?', 'What made you want to come back?')), aime, el('label', { for: 'gene' }, t('Qu’est-ce qui vous a gênés ?', 'What bothered you?')), gene, bouton));
+}
+function effacer() {
+  const [go, bouton] = envoyer(t('Effacer mes informations', 'Delete my details'), () => rpc('cosy_test_effacer', { p_jeton: J }), [el('h1', {}, t('C’est effacé', 'Deleted')), el('p', {}, t('Tu ne recevras plus d’e-mail.', 'You won’t get any more emails.'))]);
+  afficher(page, el('h1', {}, t('Arrêter le test ?', 'Stop the test?')), el('p', {}, t('On efface ton prénom, ton e-mail et tes réponses.', 'We’ll delete your first name, email and answers.')), el('form', { onsubmit: go }, bouton));
+}
+if (J && Q.has('avis')) avis(); else if (J && Q.has('effacer')) effacer(); else inscription();
+</script></body></html>

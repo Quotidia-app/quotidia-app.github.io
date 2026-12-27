@@ -28,6 +28,7 @@ const ERR = {
   absent: ['Ce n’est plus disponible.', 'This is no longer available.'], semaine: ['Une seule nouvelle par semaine. À lundi !', 'One update per week. See you Monday!'], sait: ['Dis en une phrase ce que tu sais faire.', 'Say in one sentence what you can do.'], contact: ['Écris ton e-mail ou ton numéro.', 'Enter your email or phone number.'],
   exemple: ['Le lien doit commencer par https://', 'The link must start with https://'], langues: ['Choisis au moins une langue.', 'Choose at least one language.'], charte: ['Coche la case pour continuer.', 'Tick the box to continue.'], titre: ['Donne un nom au projet.', 'Give the project a name.'], montant: ['Écris ce que le client paie.', 'Enter what the client pays.'],
   paiement: ['Le lien de paiement n’est pas encore ouvert.', 'The payment link isn’t open yet.'], pause: ['Tes liens de paiement sont en pause.', 'Your payment links are paused.'], petit: ['Le lien sert à partir de 10 €.', 'The link works from €10.'], etapes: ['500 € au plus par lien. Fais un projet par étape.', '€500 at most per link. Create one project per stage.'], description: ['Dis en une ou deux phrases ce que tu vas livrer.', 'Say in a sentence or two what you’ll deliver.'], date: ['Choisis une date dans les 60 jours.', 'Choose a date within 60 days.'],
+  delai: ['Choisis une date plus tard, 30 jours de plus au maximum.', 'Choose a later date, 30 more days at most.'],
   parts: ['Le total des parts doit faire 100 %.', 'The shares must add up to 100%.'], guide: ['Il faut 20 ventes confirmées pour guider quelqu’un.', 'You need 20 confirmed sales to guide someone.'], projet: ['Termine d’abord tes projets en cours.', 'Finish your current projects first.'],
 };
 const RATE = ['Ça n’a pas marché. Vérifie ta connexion et réessaie.', 'That didn’t work. Check your connection and try again.'];
@@ -160,12 +161,18 @@ function suiviLien(p) {
   const a = (nom, action, q, second) => agir(nom, 'fam_lien_agir', () => (!q || confirm(q) ? { p_projet: p.id, p_action: action } : null), { classe: second ? 'lien' : 'petit' }), url = `${PAYER}?lang=${L}#${x.jeton}`;
   const rendre = () => a(t('Rembourser le client', 'Refund the client'), 'rembourser', t('Le client récupère tout. Continuer ?', 'The client gets everything back. Continue?'), true);
   return el('div', {}, el('p', { class: `etat ${ETATS[x.etat][0]}` }, t(ETATS[x.etat][1], ETATS[x.etat][2])), el('p', { class: 'doux' }, t(`Prévu pour le ${jourCourt(x.prevu)}`, `Due ${jourCourt(x.prevu)}`)),
+    x.propose && ['paye', 'commence'].includes(x.etat) && el('p', { class: 'etat att' }, t(`Nouvelle date demandée : ${jourCourt(x.propose)}. On attend le client.`, `New date requested: ${jourCourt(x.propose)}. Waiting for the client.`)),
     x.etat === 'corriger' && el('p', {}, el('strong', {}, t('Le client dit : ', 'The client says: ')), x.probleme, el('br'), t(`Corrige avant le ${jourCourt(x.limite)}, sinon il est remboursé.`, `Fix it by ${jourCourt(x.limite)}, or they’re refunded.`)),
     x.etat === 'attente' && p.statut === 'accord' && x.sans_compte && el('p', { class: 'etat att' }, t(`Avant d’envoyer le lien, il manque le compte de : ${x.sans_compte.join(', ')}`, `Before sending the link, this account is missing: ${x.sans_compte.join(', ')}`)),
     p.mien && x.etat === 'attente' && p.statut === 'accord' && !x.sans_compte && el('div', { class: 'rang' }, el('button', { type: 'button', class: 'petit', onclick: () => { const m = t(`Bonjour, voici le lien pour « ${p.titre} » : ${url}`, `Hello, here’s the link for “${p.titre}”: ${url}`); if (navigator.share) navigator.share({ text: m }).catch(() => {}); else open(`https://wa.me/?text=${encodeURIComponent(m)}`, '_blank', 'noopener'); } }, t('Envoyer le lien', 'Send the link')), boutonCopier(() => url, t('Copier', 'Copy'))),
     p.mien && x.etat === 'attente' && a(t('Annuler ce projet', 'Cancel this project'), 'annuler', t('Annuler ce projet ?', 'Cancel this project?'), true),
     p.mien && x.etat === 'paye' && a(t('Je commence', 'I’m starting'), 'commencer'), p.mien && ['commence', 'corriger'].includes(x.etat) && a(x.etat === 'corriger' ? t('C’est corrigé', 'It’s fixed') : t('C’est fini', 'It’s done'), 'finir'),
-    p.mien && ['paye', 'commence', 'livre', 'corriger'].includes(x.etat) && rendre());
+    p.mien && ['paye', 'commence'].includes(x.etat) && !x.propose && plusDeTemps(p, x), p.mien && ['paye', 'commence', 'livre', 'corriger'].includes(x.etat) && rendre());
+}
+/** En retard ? Le membre propose une date, le client accepte ou non. */
+function plusDeTemps(p, x) {
+  const d = el('input', { type: 'date', 'aria-label': t('Nouvelle date', 'New date'), value: new Date(new Date(`${x.prevu}T12:00Z`).getTime() + 7 * 864e5).toISOString().slice(0, 10) });
+  return el('details', {}, el('summary', {}, t('J’ai besoin de plus de temps', 'I need more time')), el('p', {}, t('Propose une nouvelle date. Le client reçoit un e-mail et choisit.', 'Suggest a new date. The client gets an email and decides.')), d, el('div', { class: 'rang' }, agir(t('Proposer cette date', 'Suggest this date'), 'fam_lien_agir', () => ({ p_projet: p.id, p_action: 'prolonger', p_date: d.value || null }), { classe: 'petit second' })));
 }
 function blocCompte() {
   if (!LIENS?.ouvert) return null; const m = el('p', { class: 'msg', role: 'status' });
