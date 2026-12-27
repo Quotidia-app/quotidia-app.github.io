@@ -118,6 +118,7 @@ function pageFiche() {
     !neuf && blocPrevenir(false),
     !neuf && f.masque && el('p', { class: 'etat att' }, t('Ta fiche est cachée le temps qu’une personne la regarde.', 'Your profile is hidden while a person reviews it.')),
     !neuf && el('p', { style: 'margin-top:28px' }, el('a', { href: DEMO ? '../ambassadeurs/lancer/' : '../ambassadeurs/espace/' }, DEMO ? t('Trouver mon activité', 'Find my activity') : t('Mes ventes et mes gains', 'My sales and earnings'))),
+    el('p', {}, el('a', { href: 'regles/' }, t('Les règles', 'The rules'))),
     !neuf && el('div', {}, agir(t('Quitter Cosylov Business', 'Leave Cosylov Business'), 'fam_quitter', () => (confirm(t('Ta fiche, tes demandes et tes nouvelles seront effacées. Tes gains d’ambassadeur restent. Continuer ?', 'Your profile, requests and updates will be deleted. Your ambassador earnings stay. Continue?')) ? {} : null), { classe: 'lien', haut: true })));
 }
 function pageSemaine() {
