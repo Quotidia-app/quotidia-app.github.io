@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>On cherche 30 couples · Cosylov</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Cosylov</title>
 <meta name="description" content="Teste Cosylov à deux pendant 14 jours, avant tout le monde : une question chaque soir, et la réponse de l’autre se découvre après la tienne.">
 <link rel="stylesheet" href="../ambassadeurs/style.css"><script src="../ambassadeurs/commun.js"></script>
 </head>
@@ -11,7 +11,7 @@
 <script>
 // Couples testeurs : inscription, avis après 14 jours, effacement. Base : docs/testeurs/testeurs.sql (dépôt Cosylov). E-mails : robot « Ambassadeurs ».
 const Q = new URLSearchParams(location.search), page = $('#page'), J = (/^[0-9a-f]{64}$/.exec(location.hash.slice(1)) || [])[0], AIDE = 'complicesappcontact@gmail.com';
-document.title = t('On cherche 30 couples · Cosylov', 'We’re looking for 30 couples · Cosylov');
+
 const RATE = t('Ça n’a pas marché. Vérifie ta connexion et réessaie.', 'That didn’t work. Check your connection and try again.');
 const ERR = { prenom: t('Écris ton prénom.', 'Enter your first name.'), email: t('Écris une adresse e-mail complète.', 'Enter a full email address.'), telephones: t('Choisis vos téléphones.', 'Choose your phones.'), majeurs: t('Il faut avoir 18 ans tous les deux.', 'You must both be 18 or over.'), ferme: t('Les inscriptions sont terminées. Merci !', 'Sign-ups are closed. Thank you!'), trop: t('Beaucoup de monde en ce moment. Réessaie dans une heure.', 'Very busy right now. Try again in an hour.'), choix: t('Réponds aux deux premières questions.', 'Answer the first two questions.') };
 const choix = (nom, liste) => liste.map(([v, x]) => el('label', { class: 'coche', style: 'margin:10px 0' }, el('input', { type: 'radio', name: nom, value: v }), x)), pris = (nom) => document.querySelector(`input[name=${nom}]:checked`)?.value || null;
@@ -42,5 +42,7 @@ function effacer() {
   const [go, bouton] = envoyer(t('Effacer mes informations', 'Delete my details'), () => rpc('cosy_test_effacer', { p_jeton: J }), [el('h1', {}, t('C’est effacé', 'Deleted')), el('p', {}, t('Tu ne recevras plus d’e-mail.', 'You won’t get any more emails.'))]);
   afficher(page, el('h1', {}, t('Arrêter le test ?', 'Stop the test?')), el('p', {}, t('On efface ton prénom, ton e-mail et tes réponses.', 'We’ll delete your first name, email and answers.')), el('form', { onsubmit: go }, bouton));
 }
-if (J && Q.has('avis')) avis(); else if (J && Q.has('effacer')) effacer(); else inscription();
+// FERMÉE (Emmanuel, 27/12/2026) : on ne demande pas un e-mail pour une appli qui n'existe pas encore. Le jour venu, donner directement le lien d'installation.
+const OUVERTE = false;
+if (J && Q.has('avis')) avis(); else if (J && Q.has('effacer')) effacer(); else if (OUVERTE) inscription(); else afficher(page, el('h1', {}, t('Cosylov arrive bientôt', 'Cosylov is coming soon')), el('p', {}, el('a', { href: '../' }, t('Découvrir Cosylov', 'Discover Cosylov'))));
 </script></body></html>
