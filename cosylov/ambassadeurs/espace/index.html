@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Mon espace ambassadeur · Cosylov</title>
-<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script><script src="extraire.js"></script><script src="qrcode.js"></script>
+<link rel="stylesheet" href="../style.css"><script src="../commun.js"></script><script src="extraire.js"></script><script src="qrcode.js"></script><script src="facons.js"></script>
 </head>
 <body><main><div class="langue"><a href="../">Cosylov</a><button id="langue" class="second" type="button"></button></div>
 <div id="page"><p class="doux">…</p></div></main>
@@ -22,16 +22,37 @@ function blocAutour(c) {
       ? ['With friends, ask a question from the app: “What is one thing we never told each other?” People often ask where it comes from.', 'Show the app on your phone: one person answers, and the answer stays hidden. It’s clearer than an explanation.', 'Help them enter your code before paying: Me, My plan, I have a code.', 'Say that you earn a commission. If they’re not interested, leave it there.']
       : ['Entre amis, pose une question de l’appli : « Quelle est la chose qu’on ne s’est jamais dite ? » On te demande souvent d’où ça vient.', 'Montre l’appli sur ton téléphone : on répond, et la réponse reste cachée. C’est plus clair qu’une explication.', 'Aide la personne à taper ton code avant de payer : Moi, Mon offre, J’ai un code.', 'Dis que tu touches une commission. Si ça ne l’intéresse pas, n’insiste pas.']).map((x) => el('li', {}, x)))));
 }
+/** « Comment veux-tu trouver tes couples ? » : une question, puis un plan à son image. */
+function choisirFacon(d) {
+  const m = el('p', { class: 'msg', role: 'status' });
+  return el('div', { class: 'carte etape' }, el('p', { class: 'doux' }, t('Pour commencer', 'To get started')), el('h3', {}, t('Qu’est-ce qui te ressemble le plus ?', 'Which sounds most like you?')), el('p', {}, t('Choisis ta façon de trouver tes premiers couples. Tu pourras changer.', 'Choose how you’ll find your first couples. You can change later.')),
+    ...Object.entries(FACONS).map(([k, f]) => el('button', { type: 'button', class: 'second large', style: 'margin:5px 0', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await rpc('amb_facon', { p_cle: K, p_facon: k }); if (r.erreur) throw 0; await charger(); scrollTo(0, 0); } catch { b.disabled = false; m.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); } } }, t(...f.nom), el('br'), el('small', { style: 'font-weight:400' }, t(...f.dit)))), m);
+}
+const planFacon = (f) => el('div', {}, el('ol', { class: 'etapes' }, ...f.etapes[L === 'en' ? 1 : 0].map((x) => el('li', {}, x))), f.lien && el('p', {}, el('a', { href: f.lien[0] }, t(f.lien[1], f.lien[2]))));
+function blocFacon(d, ouvert) {
+  const f = FACONS[d.facon]; if (!f) return null;
+  const choix = el('div', { hidden: true }, choisirFacon(d));
+  return el('details', { class: 'carte', open: ouvert }, el('summary', {}, el('strong', {}, t('Ma façon de faire : ', 'My way: ') + t(...f.nom).toLowerCase())), planFacon(f), el('p', { class: 'doux' }, t(`En faisant ça, tu apprends à ${f.apprend[0]}.`, `Doing this, you learn ${f.apprend[1]}.`)), el('button', { type: 'button', class: 'second', onclick: (e) => { choix.hidden = false; e.target.remove(); } }, t('Changer de façon', 'Change my way')), choix);
+}
+/** Pause sans rien perdre, et e-mails de conseil. */
+function blocPause(d) {
+  const m = el('p', { class: 'msg', role: 'status' }), agir = (j) => async () => { try { await rpc('amb_pause', { p_cle: K, p_jours: j }); await charger(); } catch { m.textContent = t('Ça n’a pas marché, réessaie.', 'That didn’t work, try again.'); } };
+  const date = d.pause && new Intl.DateTimeFormat(L, { day: 'numeric', month: 'long' }).format(new Date(d.pause + 'T12:00'));
+  return el('details', { class: 'carte' }, el('summary', {}, el('strong', {}, d.pause ? t(`En pause jusqu’au ${date}`, `On a break until ${date}`) : t('Besoin d’une pause ?', 'Need a break?'))), el('p', {}, t('Examens, vacances, trop de choses en tête : mets-toi en pause. Tu gardes ton code, tes gains et ton avancée, et on ne t’écrit plus pendant ce temps.', 'Exams, holidays, too much going on: take a break. You keep your code, earnings and progress, and we won’t email you meanwhile.')),
+    el('div', { class: 'rang' }, ...(d.pause ? [el('button', { type: 'button', onclick: agir(0) }, t('Reprendre', 'Start again'))] : [[7, t('1 semaine', '1 week')], [30, t('1 mois', '1 month')], [60, t('2 mois', '2 months')]].map(([j, n]) => el('button', { type: 'button', class: 'second', onclick: agir(j) }, n)))), m);
+}
 /** Une seule prochaine étape à la fois, pour ne jamais décourager. */
 function carteEtape(d) {
   const n = d.ventes.reduce((x, v) => x + Number(v.nombre), 0), c = d.confirmees, haut = d.reglages.ventes_taux_haut, j = d.reglages.delai_jours;
-  let titre, texte, fait = 0, but = 0, plus;
+  let titre, texte, fait = 0, but = 0, plus; const fac = FACONS[d.facon];
   if (n < 1) {
-    [titre, texte] = t(['Ta première vente', 'Parle de Cosylov à 3 couples que tu connais bien. Le message est déjà écrit, tu peux le changer.'], ['Your first sale', 'Tell 3 couples you know well about Cosylov. The message is already written, and you can change it.']);
+    const f = FACONS[d.facon]; if ('facon' in d && !f) return choisirFacon(d);
+    [titre, texte] = f ? [t('Ta première vente', 'Your first sale'), t(`Ta façon de faire : ${f.nom[0].toLowerCase()}. Voici ton plan.`, `Your way: ${f.nom[1].toLowerCase()}. Here’s your plan.`)] : t(['Ta première vente', 'Parle de Cosylov à 3 couples que tu connais bien. Le message est déjà écrit, tu peux le changer.'], ['Your first sale', 'Tell 3 couples you know well about Cosylov. The message is already written, and you can change it.']);
     plus = el('button', { type: 'button', onclick: () => { open(`https://wa.me/?text=${encodeURIComponent(messagePret(d.code))}`, '_blank', 'noopener'); } }, t('Envoyer mon message', 'Send my message'));
   } else if (c >= haut) {
     [titre, texte] = t(['Lance ton activité', 'Ta part est de 60 %. Tu peux maintenant créer quelque chose à toi, avec 50 € pour démarrer. Réponds à 6 questions : on te propose 3 activités que des gens paient déjà, avec un plan complet.'], ['Start your own activity', 'Your share is 60%. You can now create something of your own, with €50 to get started. Answer 6 questions and get 3 activities people already pay for, each with a full plan.']);
-    plus = el('button', { type: 'button', onclick: () => { location.href = '../lancer/'; } }, t('Trouver mon activité', 'Find my activity'));
+    if (fac?.suite) texte = t(`Ta part est de 60 %, et 50 € de départ sont ajoutés à tes gains. Avec Cosylov, tu as appris à ${fac.apprend[0]}. Et si tu le faisais aussi pour toi ?`, `Your share is 60%, and €50 of starter money is added to your earnings. With Cosylov, you’ve learned ${fac.apprend[1]}. How about doing it for yourself too?`);
+    plus = el('div', { class: 'rang' }, el('button', { type: 'button', onclick: () => { location.href = `../lancer/${fac?.suite ? `#${fac.suite}` : ''}`; } }, fac?.suite ? t('Voir mon activité', 'See my activity') : t('Trouver mon activité', 'Find my activity')), fac?.suite && el('a', { href: '../lancer/' }, t('Voir d’autres idées', 'See other ideas')));
   } else if (n < 10 && d.bonus_dans > 0) {
     but = d.reglages.bonus_tous; fait = Math.max(0, but - d.bonus_dans);
     titre = d.bonus_dans === 1 ? t('Ta prochaine vente compte double', 'Your next sale counts double') : t(`Encore ${d.bonus_dans} ventes, et la dernière compte double`, `${d.bonus_dans} more sales, and the last one counts double`);
@@ -44,7 +65,7 @@ function carteEtape(d) {
   // Dès 10 ventes : ce qu'il gagne à aller jusqu'à 20 plutôt que de partir seul maintenant.
   const apres = c < haut && n >= haut ? el('p', {}, t('Pas besoin d’attendre pour préparer ton activité : choisis ton idée et cherche ton premier client. Les 50 € arrivent dès la confirmation. ', 'No need to wait to prepare your own activity: pick your idea and look for your first client. The €50 comes once your sales are confirmed. '), el('a', { href: '../lancer/' }, t('Trouver mon activité', 'Find my activity')))
     : c < haut && n >= 10 && el('p', {}, t(`Avec ${haut} ventes confirmées, on t’aide aussi à lancer ton activité : 50 € pour démarrer, une activité qui te correspond et un plan pour ton premier client. `, `With ${haut} confirmed sales, we also help you start your own activity: €50 to begin, an idea that suits you and a plan for your first client. `), el('a', { href: '../lancer/' }, t('Regarder les activités', 'Look at the activities')));
-  return el('div', { class: 'carte etape' }, el('p', { class: 'doux' }, t('Ta prochaine étape', 'Your next step')), el('h3', {}, titre), but > 0 && el('progress', { max: but, value: fait, 'aria-label': `${fait} / ${but}` }), el('p', {}, texte), apres, plus && el('div', { class: 'rang' }, plus));
+  return el('div', { class: 'carte etape' }, el('p', { class: 'doux' }, t('Ta prochaine étape', 'Your next step')), el('h3', {}, titre), but > 0 && el('progress', { max: but, value: fait, 'aria-label': `${fait} / ${but}` }), el('p', {}, texte), n < 1 && fac && planFacon(fac), apres, plus && el('div', { class: 'rang' }, plus));
 }
 const blocArgent = () => el('details', { class: 'carte' }, el('summary', {}, el('strong', {}, t('Quand est-ce que je reçois mon argent ?', 'When do I get my money?'))),
   el('p', {}, t('Environ 2 mois après la vente. Le magasin d’applications doit d’abord nous payer, et le client peut encore se faire rembourser.', 'About 2 months after the sale. The app store has to pay us first, and the customer can still get a refund.')),
@@ -74,7 +95,11 @@ function carteVideo(v) {
   }
   return c;
 }
+const nVentes = (d) => d.ventes.reduce((x, v) => x + Number(v.nombre), 0);
 async function charger() {
+  const stop = new URLSearchParams(location.search).get('stop');
+  if (stop) { let ok = false; try { ok = (await rpc('amb_stop', { p_jeton: stop })).ok; } catch { /* message plus bas */ }
+    afficher(page, el('h1', {}, ok ? t('C’est fait', 'Done') : t('Ce lien ne marche pas', 'This link doesn’t work')), el('p', {}, ok ? t('Tu ne recevras plus nos e-mails de conseil. Ton code et tes gains ne changent pas.', 'You won’t get our tips by email any more. Your code and earnings don’t change.') : t('Réponds simplement à notre e-mail et on s’en occupe.', 'Just reply to our email and we’ll take care of it.')), el('p', {}, el('a', { href: './' }, t('Ouvrir mon espace', 'Open my space')))); return; }
   if (!K) { afficher(page, el('h1', {}, t('Mon espace', 'My space')), el('p', {}, t('Ouvre cette page avec ton lien personnel, reçu à l’inscription. Tu l’as perdu ? Écris à complicesappcontact@gmail.com depuis l’adresse de ton inscription.', 'Open this page with the personal link you got when signing up. Lost it? Email complicesappcontact@gmail.com from the address you signed up with.'))); return; }
   let d;
   try { d = await rpc('amb_espace', { p_cle: K }); } catch (e) { afficher(page, el('p', { class: 'carte' }, e.refus ? t('Ce lien personnel n’est pas reconnu.', 'This personal link isn’t recognised.') : t('Impossible de charger ton espace. Vérifie ta connexion et recharge.', 'Your space could not load. Check your connection and reload.'))); return; }
@@ -122,6 +147,8 @@ async function charger() {
   afficher(page, el('h1', {}, t(`Bonjour ${d.prenom}`, `Hello ${d.prenom}`)),
     !d.actif && el('div', { class: 'carte' }, el('p', { class: 'etat non' }, t('Ton code est suspendu', 'Your code is suspended')), el('p', {}, d.motif || '')),
     d.actif && carteEtape(d),
+    d.actif && nVentes(d) > 0 && ('facon' in d) && (d.facon ? blocFacon(d) : choisirFacon(d)),
+    d.actif && nVentes(d) < 1 && d.facon && blocFacon(d),
     business && el('a', { class: 'carte', style: 'display:block;text-decoration:none', href: '../../business/' }, el('h3', {}, 'Cosylov Business'), el('p', { style: 'margin-bottom:0;color:var(--texte)' }, t('Trouver de l’aide et travailler à plusieurs', 'Find help and work together'))),
     el('div', { class: 'carte' }, el('p', { class: 'doux' }, t('Ton code', 'Your code')), el('p', { class: 'code' }, d.code), el('div', { class: 'rang' }, boutonCopier(() => d.code, t('Copier', 'Copy'))),
       el('p', { class: 'doux' }, t('À dire : « Dans l’appli, touche Moi, Mon offre, puis J’ai un code. » C’est la personne qui paie qui doit taper le code, avant de payer.', 'What to say: “In the app, tap Me, My plan, then I have a code.” The person who pays must enter the code, before paying.'))),
@@ -138,6 +165,7 @@ async function charger() {
     el('p', {}, el('a', { href: '../declarer/' }, t('Comment déclarer mes gains, expliqué simplement', 'How to declare my earnings, in plain words'))), blocIdentite, blocPaypal,
     el('div', { class: 'carte' }, el('h3', {}, t('Tu connais quelqu’un qui aimerait devenir ambassadeur ?', 'Know someone who’d like to be an ambassador?')), el('p', { class: 'doux' }, t('Si cette personne s’inscrit avec ton lien, tu touches 10 % sur ses ventes pendant 12 mois, jusqu’à ce qu’elle passe à 60 %. Sa part à elle n’est jamais réduite.', 'If they sign up with your link, you earn 10% on their sales for 12 months, until they move up to 60%. Their own share is never reduced.')),
       d.amenes > 0 && el('p', {}, t(`${d.amenes} ambassadeur(s) venu(s) avec toi : `, `${d.amenes} ambassador(s) joined through you: `), d.ventes.length ? d.ventes.map((v) => argent(v.amenes, v.devise)).join(', ') : '0'), el('div', { class: 'rang' }, boutonCopier(() => new URL(`../?par=${d.code}`, location.href.split(/[?#]/)[0]).href, t('Copier mon lien d’invitation', 'Copy my invitation link')))),
+    'pause' in d && blocPause(d),
     el('p', {}, el('a', { href: '../#regles' }, t('Relire les règles', 'Read the rules again'))));
 }
 charger();
