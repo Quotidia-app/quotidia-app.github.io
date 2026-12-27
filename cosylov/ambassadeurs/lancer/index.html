@@ -67,8 +67,8 @@ function plan(a) {
     el('h2', {}, t('Et après ?', 'What next?')), el('p', {}, T(a.apres)),
     el('h2', {}, t('Avant d’être payé', 'Before you get paid')), el('p', {}, t('Il faut avoir le droit de facturer dans ton pays, et parfois une autorisation pour ce métier. ', 'You need to be allowed to invoice in your country, and sometimes need a permit for the job. '), el('a', { href: '../declarer/' }, t('Voir quoi faire', 'See what to do'))),
     el('h2', {}, t('Ce que Cosylov fait avec toi', 'What Cosylov does with you')), el('ul', {}, ...(L === 'en'
-      ? ['With 20 confirmed sales, you get €50 to get started.', 'The business is yours: your name, your clients, your decisions.', 'In return, Cosylov takes 10% of its sales, up to €3,000 a month, and 5% above that. No sale, nothing to pay.']
-      : ['Avec 20 ventes confirmées, tu reçois 50 € pour démarrer.', 'L’entreprise est à toi : ton nom, tes clients, tes décisions.', 'En échange, Cosylov prend 10 % de ses ventes jusqu’à 3 000 € par mois, et 5 % au-delà. Pas de vente, rien à payer.']).map((x) => el('li', {}, x))),
+      ? ['With 20 confirmed sales, you get €50 to get started.', 'The business is yours: your name, your clients, your decisions.', 'Cosylov takes 10% only when a client pays with the Cosylov link (5% above €3,000 a month). Nothing on your other clients.']
+      : ['Avec 20 ventes confirmées, tu reçois 50 € pour démarrer.', 'L’entreprise est à toi : ton nom, tes clients, tes décisions.', 'Cosylov prend 10 % seulement quand un client paie avec le lien Cosylov (5 % au-delà de 3 000 € par mois). Rien sur tes autres clients.']).map((x) => el('li', {}, x))),
     el('p', { class: 'doux' }, t('Tout sera écrit dans un contrat clair avant de commencer. Personne ne peut te garantir un revenu.', 'Everything will be set out in a clear contract before you start. Nobody can guarantee you an income.')),
     el('div', { class: 'rang' }, el('a', { href: m }, t('Je me lance : écrire à l’équipe', 'I’m in: email the team'))), el('p', {}, el('a', { href: complet() ? '#idees' : '#toutes' }, t('Voir une autre activité', 'See another activity'))));
 }

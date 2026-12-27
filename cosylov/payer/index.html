@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Ta commande · Cosylov</title>
+<link rel="stylesheet" href="../ambassadeurs/style.css"><script src="../ambassadeurs/commun.js"></script>
+</head>
+<body><main><div class="langue"><span style="font:600 1.15rem Georgia,serif;color:var(--accent)">Cosylov</span><button id="langue" class="second" type="button"></button></div><div id="ex"></div><div id="page"><p class="doux">…</p></div></main>
+<script>
+// Page du client : il voit le travail, paie chez Stripe, puis dit si c'est bon. Le lien secret suffit, sans compte. Règles d'argent : paiements.sql (Cosylov).
+const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), page = $('#page'), J = DEMO ? 'demo' : (/^[0-9a-f]{64}$/.exec(location.hash.slice(1)) || [])[0], AIDE = 'complicesappcontact@gmail.com';
+document.title = t('Ta commande · Cosylov', 'Your order · Cosylov');
+const RATE = t('Ça n’a pas marché. Vérifie ta connexion et réessaie.', 'That didn’t work. Check your connection and try again.');
+const ERR = { email: t('Écris une adresse e-mail complète.', 'Enter a full email address.'), raison: t('Explique en une phrase ce qui ne va pas.', 'Explain in a sentence what’s wrong.'), compte: t('Le paiement n’est pas encore prêt. Préviens la personne qui t’a envoyé ce lien.', 'Payment isn’t ready yet. Let the person who sent you this link know.'), ferme: t('Ce lien n’est plus ouvert au paiement. Contacte la personne qui te l’a envoyé.', 'This link is no longer open for payment. Contact the person who sent it.'), client: t(`Le paiement par lien n’est pas possible avec cette adresse. Écris-nous : ${AIDE}`, `Link payment isn’t possible with this address. Email us: ${AIDE}`) };
+const jour = (d) => new Intl.DateTimeFormat(L, { day: 'numeric', month: 'long' }).format(new Date(d.length === 10 ? `${d}T12:00` : d));
+let X = { titre: t('3 vidéos pour ton restaurant', '3 videos for your restaurant'), description: t('3 vidéos de 20 secondes, livrées en format téléphone, avec une correction comprise.', '3 videos of 20 seconds, delivered in phone format, with one round of changes included.'), montant: 300, devise: 'EUR', prevu: new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), etat: 'attente', qui: 'Léa, Karim', contact: 'lea@exemple.be', corrige: false, accord: new Date(Date.now() + 7 * 864e5).toISOString(), corriger: new Date(Date.now() + 7 * 864e5).toISOString(), retard: new Date(Date.now() + 16 * 864e5).toISOString().slice(0, 10) };
+async function serveur(corps) { const r = await fetch(`${URL_BASE}/functions/v1/paiement`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return r.json(); }
+if (DEMO) { $('#ex').append(el('p', { class: 'carte' }, t('Exemple : rien n’est payé ni enregistré.', 'Example: nothing is paid or saved.')));
+  rpc = async (f, p) => { if (f === 'fam_client') return X; if (p.p_action === 'non' && (p.p_texte || '').trim().length < 10) return { erreur: 'raison' }; X.probleme = p.p_texte; X.motif = 'annule'; X.etat = { annuler: 'rembourser', oui: 'verser', non: 'corriger' }[p.p_action]; return { ok: true }; };
+  serveur = async () => { X.etat = 'paye'; return { paye: true }; }; }
+function bouton(nom, faire, second) {
+  const m = el('p', { class: 'msg', role: 'status' }), b = el('button', { type: 'button', class: second ? 'second' : null, onclick: async () => { b.disabled = true; m.textContent = ''; try { const r = await faire(); if (r?.erreur) { m.textContent = ERR[r.erreur] || RATE; b.disabled = false; } } catch { m.textContent = RATE; b.disabled = false; } } }, nom);
+  return el('div', {}, b, m);
+}
+const agir = (action, texte) => async () => { const r = await rpc('fam_client_agir', { p_jeton: J, p_action: action, p_texte: texte ? texte() : null }); if (r.erreur) return r; await charger(); scrollTo(0, 0); return r; };
+const resume = (x) => el('div', { class: 'carte' }, el('table', {}, el('tr', {}, el('td', {}, t('Avec', 'With')), el('td', {}, x.qui)), el('tr', {}, el('td', {}, t('Livré au plus tard', 'Delivered by')), el('td', {}, jour(x.prevu))), el('tr', {}, el('th', {}, t('Prix total', 'Total price')), el('th', {}, argent(x.montant, x.devise)))), el('p', {}, x.description), x.contact && el('p', { class: 'doux' }, t('Pour lui écrire : ', 'To contact them: '), x.contact));
+const aide = () => el('p', { class: 'doux' }, t('Un souci avec le paiement ? ', 'A problem with the payment? '), el('a', { href: `mailto:${AIDE}` }, AIDE));
+const carte = (titre, ...x) => el('div', { class: 'carte etape' }, el('h3', {}, titre), ...x);
+function payer(x) {
+  const mail = el('input', { type: 'email', id: 'mail', maxlength: 200, autocomplete: 'email' }), ok = el('input', { type: 'checkbox', id: 'ok' });
+  return [resume(x), carte(t('Tu es protégé', 'You’re protected'), el('ul', {}, el('li', {}, t('Ton argent est gardé jusqu’à ce que tu dises que c’est bon.', 'Your money is held until you say it’s good.')), el('li', {}, t('Pas encore commencé ? Tu annules et tu es remboursé en entier.', 'Not started yet? Cancel and get a full refund.')), el('li', {}, t(`Toujours pas livré le ${jour(x.retard)} ? Tu es remboursé en entier, tout seul.`, `Still not delivered by ${jour(x.retard)}? You get a full refund automatically.`)))),
+    el('label', { for: 'mail' }, t('Ton e-mail, pour suivre ta commande', 'Your email, to follow your order')), mail,
+    el('label', { class: 'coche', style: 'margin-top:16px' }, ok, el('span', {}, t('Je suis d’accord avec ce travail et ce prix. Je demande qu’il puisse commencer avant la fin de mes 14 jours de réflexion. Une fois le travail entièrement fini, je ne peux plus changer d’avis sans raison.', 'I agree to this work and price. I ask that it may start before my 14-day cooling-off period ends. Once the work is fully done, I can no longer change my mind without a reason.'))),
+    el('div', { style: 'margin-top:16px' }, bouton(t(`Payer ${argent(x.montant, x.devise)}`, `Pay ${argent(x.montant, x.devise)}`), async () => { if (!ok.checked) return { erreur: 'accord' }; const r = await serveur({ action: 'payer', jeton: J, email: mail.value.trim() }); if (r.erreur) return r; if (r.url && /^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(r.url)) { location.href = r.url; return r; } await charger(); scrollTo(0, 0); return r; })),
+    el('p', { class: 'doux' }, t('Paiement sécurisé par Stripe. Cosylov ne voit jamais ta carte.', 'Secure payment by Stripe. Cosylov never sees your card.')), el('details', {}, el('summary', {}, t('Qui fait quoi ?', 'Who does what?')), el('p', {}, t(`Le travail est vendu et réalisé par ${x.qui}. Cosylov fournit le lien, garde l’argent et rembourse selon les règles.`, `The work is sold and done by ${x.qui}. Cosylov provides the link, holds the money and refunds according to the rules.`)), el('p', {}, el('a', { href: '../business/regles/' }, t('Les règles complètes', 'The full rules')))), aide()];
+}
+ERR.accord = t('Coche la case pour continuer.', 'Tick the box to continue.');
+const VUES = {
+  attente: payer,
+  ferme: () => [el('p', { class: 'carte' }, ERR.ferme)],
+  paye: (x) => [carte(t('C’est payé, merci', 'Paid, thank you'), el('p', {}, t('Le travail va commencer. On t’écrit quand il est fini.', 'Work will start soon. We’ll email you when it’s done.')), bouton(t('Annuler et être remboursé', 'Cancel and get a refund'), async () => (confirm(t('Annuler et récupérer ton argent ?', 'Cancel and get your money back?')) ? agir('annuler')() : { erreur: null }), true)), resume(x), aide()],
+  commence: (x) => [carte(t('Le travail est en cours', 'Work is in progress'), el('p', {}, t('On t’écrit dès qu’il est fini.', 'We’ll email you as soon as it’s done.')), el('p', { class: 'doux' }, t('Tu as changé d’avis dans les 14 jours ? Écris-nous, on regarde ce qui a déjà été fait.', 'Changed your mind within 14 days? Email us and we’ll look at what’s already been done.'))), resume(x), aide()],
+  livre: (x) => { const txt = el('textarea', { id: 'raison', maxlength: 600 }), non = el('div', { hidden: true }, el('label', { for: 'raison' }, t('Qu’est-ce qui ne va pas ?', 'What’s wrong?')), txt, el('div', { style: 'margin-top:12px' }, bouton(t('Envoyer', 'Send'), agir('non', () => txt.value))));
+    return [carte(t('C’est fini. Tout va bien ?', 'It’s done. All good?'), el('p', {}, x.corrige ? t('Le travail a été corrigé. Si ce n’est toujours pas bon, tu es remboursé en entier.', 'The work has been fixed. If it’s still not right, you get a full refund.') : t('Si quelque chose ne va pas, la personne a 7 jours pour corriger.', 'If something’s wrong, they have 7 days to fix it.')), bouton(t('Oui, c’est bon', 'Yes, it’s good'), agir('oui')), el('button', { type: 'button', class: 'second', onclick: (e) => { non.hidden = false; e.target.remove(); } }, t('Non, il y a un problème', 'No, there’s a problem')), non, el('p', { class: 'doux' }, t(`Sans réponse le ${jour(x.accord)}, on considère que c’est bon.`, `With no answer by ${jour(x.accord)}, we’ll take it that it’s good.`))), resume(x), aide()]; },
+  corriger: (x) => [carte(t('C’est noté, on corrige', 'Got it, we’re fixing it'), el('p', {}, `« ${x.probleme} »`), el('p', {}, t(`Si ce n’est pas corrigé le ${jour(x.corriger)}, tu es remboursé en entier, sans rien faire.`, `If it isn’t fixed by ${jour(x.corriger)}, you get a full refund without doing anything.`))), resume(x), aide()],
+  verser: (x) => [carte(t('Merci, c’est terminé', 'Thank you, all done'), el('p', {}, t('L’argent est envoyé à la personne qui a travaillé pour toi.', 'The money goes to the person who worked for you.'))), resume(x), aide()],
+  rembourser: (x) => [carte(t('Tu es remboursé', 'You’re being refunded'), el('p', {}, t(`${argent(x.montant, x.devise)} reviennent sur ton moyen de paiement. Compte en général 5 à 10 jours selon ta banque.`, `${argent(x.montant, x.devise)} is going back to your payment method. Allow around 5 to 10 days, depending on your bank.`))), resume(x), aide()],
+};
+VUES.verse = VUES.verser; VUES.rembourse = VUES.rembourser;
+async function charger() {
+  let x = null; try { x = J && await rpc('fam_client', { p_jeton: J }); } catch (e) { if (!e.absent) { afficher(page, el('p', { class: 'carte' }, RATE)); return; } }
+  if (!x) { afficher(page, el('h1', {}, t('Ce lien n’est pas complet', 'This link isn’t complete')), el('p', {}, t('Demande à la personne de te le renvoyer.', 'Ask the person to send it again.'))); return; }
+  afficher(page, el('h1', {}, x.titre), ...VUES[x.etat](x));
+}
+(async () => { if (!DEMO && J && Q.has('retour')) { try { await serveur({ action: 'etat', jeton: J }); } catch { /* le robot vérifiera aussi */ } } await charger(); })();
+addEventListener('hashchange', () => location.reload());
+</script></body></html>
