@@ -49,6 +49,35 @@ const date = (d) => new Intl.DateTimeFormat(L, { month: 'long', year: 'numeric' 
 const pers = (q) => [el('h3', {}, q.prenom), el('p', {}, q.sait), el('p', { class: 'doux' }, [q.ville, q.langues.map((l) => { const x = LANGUES.find((y) => y[0] === l); return x ? t(x[1], x[2]) : l; }).join(', ')].filter(Boolean).join(' · ')),
   el('p', { class: 'doux' }, t(`Dans la famille depuis ${date(q.depuis)}`, `In the family since ${date(q.depuis)}`) + (q.aides > 0 ? t(` · a aidé ${q.aides} membre${q.aides > 1 ? 's' : ''}`, ` · has helped ${q.aides} member${q.aides > 1 ? 's' : ''}`) : '')), q.exemple && /^https:\/\//.test(q.exemple) && el('p', {}, el('a', { href: q.exemple, target: '_blank', rel: 'noopener noreferrer nofollow' }, t('Voir un exemple', 'See an example')))];
 
+// ---------- Être prévenu ----------
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), INSTALLEE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let CLE_PUSH = null, PREVENU = false;
+const octets = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const peutPrevenir = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function etatPush() {
+  if (DEMO) return;
+  try { CLE_PUSH = (await rpc('fam_etat')).cle_push; if (!CLE_PUSH || !peutPrevenir() || Notification.permission !== 'granted') return;
+    const r = await navigator.serviceWorker.getRegistration('./'), s = r && await r.pushManager.getSubscription(); if (!s) return;
+    const k = s.options?.applicationServerKey; // clé du robot changée : on s'abonne à nouveau, sans rien demander
+    if (k && btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== CLE_PUSH) { await s.unsubscribe(); await abonner(); } else PREVENU = !(await rpc('fam_push_ajouter', { p_cle: K, p_adresse: s.endpoint, p_push: CLE_PUSH })).erreur;
+  } catch { /* pas de notifications : la page marche quand même */ }
+}
+async function abonner() {
+  const r = await navigator.serviceWorker.register(`sw.js?l=${L}`, { scope: './' }); await navigator.serviceWorker.ready;
+  const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(CLE_PUSH) });
+  const x = await rpc('fam_push_ajouter', { p_cle: K, p_adresse: s.endpoint, p_push: CLE_PUSH }); if (x.erreur) { await s.unsubscribe(); throw new Error('push'); } PREVENU = true;
+}
+/** Carte « Être prévenu ». Sur iPhone, Apple oblige à ajouter la page à l'écran d'accueil d'abord. */
+function blocPrevenir(court) {
+  if (DEMO) return court ? null : el('div', { class: 'carte' }, el('h3', {}, t('Être prévenu', 'Get notified')), el('p', {}, t('Ton téléphone te prévient quand quelqu’un te demande de l’aide, te répond ou te propose un projet. Jamais entre 22 h et 8 h.', 'Your phone tells you when someone asks for help, replies or offers a project. Never between 10 pm and 8 am.')));
+  if (!CLE_PUSH || (court && PREVENU)) return null;
+  const titre = el('h3', {}, t('Être prévenu', 'Get notified')), m = el('p', { class: 'msg', role: 'status' });
+  if (PREVENU) return el('div', { class: 'carte' }, titre, el('p', { class: 'etat ok' }, t('Ton téléphone te prévient. Jamais entre 22 h et 8 h.', 'Your phone will notify you. Never between 10 pm and 8 am.')), el('button', { type: 'button', class: 'lien', onclick: async () => { try { const r = await navigator.serviceWorker.getRegistration('./'), s = await r.pushManager.getSubscription(); await rpc('fam_push_retirer', { p_cle: K, p_adresse: s.endpoint }); await s.unsubscribe(); PREVENU = false; dessiner(); } catch { alert(t(...RATE)); } } }, t('Ne plus me prévenir', 'Stop notifying me')));
+  if (IOS && !INSTALLEE) return el('div', { class: 'carte' }, titre, el('p', {}, t('Sur iPhone et iPad, mets d’abord cette page sur ton écran d’accueil :', 'On iPhone and iPad, first add this page to your Home Screen:')), el('ol', { class: 'etapes' }, ...(L === 'en' ? ['Copy your personal link with the button below.', 'In Safari, tap the Share button, then “Add to Home Screen”.', 'Open the new icon, paste your link, then come back here.'] : ['Copie ton lien personnel avec le bouton ci-dessous.', 'Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».', 'Ouvre la nouvelle icône, colle ton lien, puis reviens ici.']).map((x) => el('li', {}, x))), boutonCopier(() => `${location.origin}${location.pathname}#${K}`, t('Copier mon lien personnel', 'Copy my personal link')));
+  if (!peutPrevenir()) return court ? null : el('div', { class: 'carte' }, titre, el('p', {}, t('Ce navigateur ne sait pas prévenir. Ouvre la page avec Chrome ou Safari.', 'This browser can’t notify you. Open the page in Chrome or Safari.')));
+  if (Notification.permission === 'denied') return court ? null : el('div', { class: 'carte' }, titre, el('p', {}, t('Les notifications sont bloquées pour cette page. Tu peux les autoriser dans les réglages de ton téléphone.', 'Notifications are blocked for this page. You can allow them in your phone settings.')));
+  return el('div', { class: 'carte' }, titre, el('p', {}, t('Quand quelqu’un te demande de l’aide, te répond ou te propose un projet. Jamais entre 22 h et 8 h.', 'When someone asks for help, replies or offers a project. Never between 10 pm and 8 am.')), el('div', { class: 'rang' }, el('button', { type: 'button', class: 'petit', onclick: async (e) => { e.target.disabled = true; try { if (await Notification.requestPermission() === 'granted') await abonner(); dessiner(); } catch { m.textContent = t(...RATE); e.target.disabled = false; } } }, t('Me prévenir', 'Notify me'))), m);
+}
 function pageFiche() {
   const f = D.moi.fiche || {}, neuf = !D.moi.fiche;
   const sait = el('input', { type: 'text', id: 'sait', maxlength: 160, value: f.sait || null, placeholder: t('Je filme et je monte des vidéos', 'I film and edit videos') }), ville = el('input', { type: 'text', id: 'ville', maxlength: 60, value: f.ville || null }), contact = el('input', { type: 'text', id: 'contact', maxlength: 80, value: f.contact || null }), exemple = el('input', { type: 'url', id: 'exemple', maxlength: 300, value: f.exemple || null, placeholder: 'https://' });
@@ -61,6 +90,7 @@ function pageFiche() {
       ? ['We help each other. Nobody is run down.', 'A quick favour is free. Real work is paid.', 'Shares are agreed before starting.', 'Everyone sets their own prices and answers for their own work.', 'No discrimination and no promises of easy money.']
       : ['On s’aide. On n’écrase personne.', 'Un petit coup de main est gratuit. Un vrai travail est payé.', 'Le partage est décidé avant de commencer.', 'Chacun fixe ses prix et répond de son travail.', 'Aucune discrimination, aucune promesse d’argent facile.']).map((x) => el('li', {}, x))), el('label', { class: 'coche' }, ch, t('Je suis d’accord', 'I agree'))),
     el('div', { class: 'rang' }, agir(neuf ? t('Entrer', 'Come in') : t('Enregistrer', 'Save'), 'fam_fiche', () => ({ p_sait: sait.value, p_langues: lg.map((x) => x.firstChild).filter((x) => x.checked).map((x) => x.value), p_ville: ville.value, p_contact: contact.value, p_exemple: exemple.value, p_dispo: dispo.checked, p_charte: ch.checked ? CHARTE : '' }), { haut: true, apres: () => { onglet = 'semaine'; } })),
+    !neuf && blocPrevenir(false),
     !neuf && f.masque && el('p', { class: 'etat att' }, t('Ta fiche est cachée le temps qu’une personne la regarde.', 'Your profile is hidden while a person reviews it.')),
     !neuf && el('p', { style: 'margin-top:28px' }, el('a', { href: DEMO ? '../ambassadeurs/lancer/' : '../ambassadeurs/espace/' }, DEMO ? t('Trouver mon activité', 'Find my activity') : t('Mes ventes et mes gains', 'My sales and earnings'))),
     !neuf && el('div', {}, agir(t('Quitter Cosylov Business', 'Leave Cosylov Business'), 'fam_quitter', () => (confirm(t('Ta fiche, tes demandes et tes nouvelles seront effacées. Tes gains d’ambassadeur restent. Continuer ?', 'Your profile, requests and updates will be deleted. Your ambassador earnings stay. Continue?')) ? {} : null), { classe: 'lien', haut: true })));
@@ -84,7 +114,7 @@ function pageTrouver() {
     el('div', { class: 'carte' }, el('p', { style: 'margin-top:0' }, cherche.gens.length ? t('Tu préfères demander à tout le monde ?', 'Would you rather ask everyone?') : t('Demande à toute la famille : quelqu’un connaît peut-être la bonne personne.', 'Ask the whole family: someone may know the right person.')),
       el('div', { class: 'rang' }, agir(t('Pour un travail payé', 'For paid work'), 'fam_demander', () => demande('projet', null), { apres: fini, classe: 'petit second' }), agir(t('Pour un petit coup de main', 'For a quick favour'), 'fam_demander', () => demande('coup', null), { apres: fini, classe: 'petit second' })))];
   const genre = (d) => (d.genre === 'coup' ? t('Coup de main', 'Quick favour') : t('Travail payé', 'Paid work'));
-  afficher(page, el('h1', {}, t('Trouver', 'Find')), el('label', { for: 'q' }, t('De quoi as-tu besoin ?', 'What do you need?')), q, el('div', { class: 'rang' }, b), m, ...(res || []),
+  afficher(page, el('h1', {}, t('Trouver', 'Find')), !cherche && blocPrevenir(true), el('label', { for: 'q' }, t('De quoi as-tu besoin ?', 'What do you need?')), q, el('div', { class: 'rang' }, b), m, ...(res || []),
     D.miennes.length > 0 && el('h2', {}, t('Mes demandes', 'My requests')), ...D.miennes.map((d) => el('div', { class: 'carte' }, el('p', { class: 'tag', style: 'margin:0' }, genre(d) + (d.pour ? t(` · demandé à ${d.pour}`, ` · asked ${d.pour}`) : '')), el('p', {}, d.besoin),
       ...(d.reponses.length ? d.reponses.map((r) => el('div', { style: 'border-top:1px solid var(--ligne);padding-top:10px;margin-top:10px' }, el('p', {}, el('strong', {}, r.qui.prenom), r.mot ? ` : ${r.mot}` : t(' peut t’aider.', ' can help you.')), r.accepte ? el('p', { class: 'etat ok' }, t('Coordonnées plus bas, dans « Mes contacts »', 'Contact details below, in “My contacts”')) : el('div', {}, el('p', { class: 'doux' }, r.qui.sait), agir(t(`Choisir ${r.qui.prenom}`, `Choose ${r.qui.prenom}`), 'fam_choisir', { p_reponse: r.id }, { classe: 'petit' })))) : [el('p', { class: 'doux' }, t('En attente de réponse. Après 48 h, ta demande passe en premier pour tout le monde.', 'Waiting for a reply. After 48 hours, your request moves to the top for everyone.'))]),
       el('div', { class: 'pied' }, d.reponses.some((r) => r.accepte) ? agir(t('C’est fait, merci !', 'Done, thank you!'), 'fam_clore', { p_demande: d.id, p_merci: true }, { classe: 'petit' }) : el('span'), agir(t('Retirer', 'Remove'), 'fam_clore', { p_demande: d.id, p_merci: false }, { classe: 'lien', seul: true })))),
@@ -129,5 +159,5 @@ async function charger() {
   }
   dessiner();
 }
-charger();
+charger().then(etatPush).then(() => { if (D && D.moi.fiche && CLE_PUSH && (onglet === 'trouver' || onglet === 'fiche') && !document.activeElement?.matches('input,textarea')) dessiner(); });
 </script></body></html>
