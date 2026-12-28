@@ -7,6 +7,7 @@
   "pubsTest": true,
   "premiumActif": false,
   "pubsActives": false,
+  "envoisActifs": true,
   "prix": {
     "mensuel": "5,99 €",
     "annuel": "34,99 €"

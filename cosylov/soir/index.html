@@ -18,6 +18,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #F
 .pousse{flex:1}.carte{background:#4A1622;border-radius:26px;padding:24px;display:grid;gap:8px}.carte b{color:#E7C07E}.dite{font:400 23px/1.4 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}
 .moi{background:none;border:1px solid #7A4A53}.moi .dite{font-size:18px}
 .fermee{min-height:260px;place-content:center;text-align:center;width:100%;color:#FAF4EE;font-weight:400}.fermee .dite{font-size:27px}
+.accord{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#E0CBCB}.accord input{flex:none;width:24px;height:24px;margin:0;accent-color:#D9A657}
 .msg{color:#FFC9B8}.bas{border-top:1px solid #6B3A45;padding-top:16px;display:grid;gap:12px}
 </style>
 </head>
@@ -36,6 +37,8 @@ const T = {
   de: ['Diese Seite braucht den vollständigen Link. Bitte die Person darum, die ihn dir geschickt hat.', 'Dieser Link funktioniert nicht mehr. Bitte um einen neuen.', 'Keine Verbindung. Versuch es gleich noch einmal.', 'Erneut versuchen', '{0} hat Cosylov seit 2 Tagen nicht geöffnet. Bitte {0}, es zu öffnen, dann ist die Frage wieder hier.', '{0} hat schon geantwortet. Du bist dran, dann siehst du die Antwort.', 'Fang an: {0} sieht deine Antwort erst nach der eigenen.', 'Deine Antwort', 'Schreib deine Antwort…', 'Antwort senden', 'Gesendet', 'Komm später auf diesen Link zurück: Die Antwort von {0} erscheint hier.', 'Die Antwort von {0}', 'Tippen zum Aufdecken', 'Du', 'Und jetzt legt das Handy weg und redet darüber.', 'Morgen gibt es hier unter demselben Link eine neue Frage. Behalte ihn!', 'Verschlüsselt: Nur ihr zwei könnt eure Antworten lesen.', 'Du hast schon an {0} Abenden geantwortet. Mit der App wirst du abends erinnert, und eure Antworten bleiben erhalten.', 'Cosylov installieren', 'Ich habe die App schon: Handys verbinden', 'Die App kommt bald. Bis dahin passiert alles hier.', 'dein Schatz', 'Eine Frage für euch zwei', 'Das ist eure erste gemeinsame Seite.'],
   it: ['Questa pagina ha bisogno del link completo. Chiedilo a chi te l’ha inviato.', 'Questo link non funziona più. Chiedine uno nuovo.', 'Nessuna connessione. Riprova tra poco.', 'Riprova', '{0} non apre Cosylov da 2 giorni. Chiedi di aprirlo e la domanda tornerà qui.', '{0} ha già risposto. Tocca a te, poi scoprirai la risposta.', 'Rispondi per primo: {0} vedrà la tua risposta solo dopo aver risposto.', 'La tua risposta', 'Scrivi la tua risposta…', 'Invia la mia risposta', 'Inviata', 'Torna su questo stesso link più tardi: la risposta di {0} apparirà qui.', 'La risposta di {0}', 'Tocca per scoprirla', 'Tu', 'E ora posate il telefono e parlatene.', 'Domani, una nuova domanda su questo stesso link. Conservalo!', 'Cifrato: solo voi due potete leggere le vostre risposte.', 'Hai già risposto {0} sere. Con l’app ricevi un promemoria la sera e le vostre risposte restano salvate.', 'Installa Cosylov', 'Ho già l’app: colleghiamo i telefoni', 'L’app arriva presto. Intanto, succede tutto qui.', 'la tua metà', 'Una domanda per voi due', 'È la vostra prima pagina insieme.'],
 };
+// Accord avant le premier envoi (données sensibles) ; envoisActifs: false dans la config en ligne = plan de secours.
+const ACCORD = {"fr": ["J’accepte que ma réponse, même intime (sexualité, santé, croyances), soit envoyée chiffrée à {0} en passant par le serveur de Cosylov. Elle y est effacée après 2 jours.", "Confidentialité", "Les envois sont en pause. Réessaie plus tard."], "en": ["I agree that my answer, even if intimate (sexuality, health, beliefs), is sent encrypted to {0} through Cosylov’s server. It’s deleted there after 2 days.", "Privacy", "Sending is paused. Try again later."], "es": ["Acepto que mi respuesta, aunque sea íntima (sexualidad, salud, creencias), se envíe cifrada a {0} a través del servidor de Cosylov. Allí se borra a los 2 días.", "Privacidad", "Los envíos están en pausa. Inténtalo más tarde."], "pt": ["Aceito que a minha resposta, mesmo íntima (sexualidade, saúde, crenças), seja enviada cifrada a {0} através do servidor do Cosylov. É apagada após 2 dias.", "Privacidade", "Os envios estão em pausa. Tenta mais tarde."], "de": ["Ich willige ein, dass meine Antwort, auch wenn sie intim ist (Sexualität, Gesundheit, Glaube), verschlüsselt über den Server von Cosylov an {0} gesendet wird. Dort wird sie nach 2 Tagen gelöscht.", "Datenschutz", "Das Senden ist pausiert. Versuch es später noch einmal."], "it": ["Accetto che la mia risposta, anche intima (sessualità, salute, convinzioni), sia inviata cifrata a {0} tramite il server di Cosylov. Lì viene cancellata dopo 2 giorni.", "Privacy", "Gli invii sono in pausa. Riprova più tardi."]};
 const m = document.getElementById('m'); let lang = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (!T[lang]) lang = 'en';
 const t = (n, v) => { const x = T[lang][n].split('{0}').join(v ?? ''); return x[0].toUpperCase() + x.slice(1); }; document.documentElement.lang = lang; document.title = `${t(23)} · Cosylov`;
 const code = ((/[#&]c=([A-Za-z0-9-]{12,16})/.exec(location.hash) || [])[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -88,13 +91,16 @@ function suite(e) {
   minuteur = setInterval(async () => { if (document.hidden) return; const x = await lire(jour).catch(() => null); if (x && x.autre) decouvrir(x.autre); }, 15000);
 }
 const mien = () => { const x = miens()[jour]; return x && el('div', { class: 'carte moi' }, el('b', {}, t(14)), el('p', { class: 'dite' }, x)); };
+const enPause = () => fetch('/complices/config.json', { cache: 'no-store' }).then((r) => r.json()).then((c) => c.envoisActifs === false).catch(() => false);
 function ecrire(pret) {
-  const z = el('textarea', { maxlength: 600, 'aria-label': t(7), placeholder: t(8), oninput: () => { b.disabled = !z.value.trim(); } }), msg = el('p', { class: 'msg', role: 'status' });
+  const z = el('textarea', { maxlength: 600, 'aria-label': t(7), placeholder: t(8), oninput: () => maj() }), msg = el('p', { class: 'msg', role: 'status' });
+  const ok = el('input', { type: 'checkbox', checked: !!mem.lire(CLE + '.accord'), onchange: () => maj() });
+  const maj = () => { b.disabled = !z.value.trim() || !ok.checked; };
   const b = el('button', { disabled: true, onclick: async () => {
     b.disabled = true; msg.textContent = ''; const x = z.value.trim();
-    try { await envoyer(jour, x); mem.ecrire(CLE, { ...miens(), [jour]: x }); suite(await lire(jour)); scrollTo(0, 0); } catch { msg.textContent = t(2); b.disabled = false; }
+    try { if (await enPause()) { msg.textContent = ACCORD[lang][2]; b.disabled = false; return; } mem.ecrire(CLE + '.accord', { v: 1, le: new Date().toISOString() }); await envoyer(jour, x); mem.ecrire(CLE, { ...miens(), [jour]: x }); suite(await lire(jour)); scrollTo(0, 0); } catch { msg.textContent = t(2); b.disabled = false; }
   } }, t(9));
-  voir(titre(), el('p', { class: pret ? '' : 'doux' }, t(pret ? 5 : 6, nom)), z, b, msg, el('div', { class: 'pousse' }), invite());
+  voir(titre(), el('p', { class: pret ? '' : 'doux' }, t(pret ? 5 : 6, nom)), z, el('label', { class: 'accord' }, ok, el('span', {}, ACCORD[lang][0].split('{0}').join(nom) + ' ', el('a', { href: '../confidentialite/' }, ACCORD[lang][1]))), b, msg, el('div', { class: 'pousse' }), invite());
 }
 function decouvrir(texte) {
   voir(titre(), el('button', { class: 'carte fermee', onclick: () => {
