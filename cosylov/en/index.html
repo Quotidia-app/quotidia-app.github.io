@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosylov, the social network just for the two of you: couple questions and games</title>
+<meta property="og:title" content="Cosylov, the social network just for the two of you: couple questions and games"><meta property="og:image" content="https://quotidia-app.github.io/cosylov/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Cosylov, the social network just for the two of you: one question every evening, games to laugh together and short, sourced advice for your relationship.">
+<meta name="description" content="Cosylov, the social network just for the two of you: one question every evening, games to laugh together and short, sourced advice for your relationship.">
+<link rel="alternate" hreflang="fr" href="https://quotidia-app.github.io/cosylov/"><link rel="alternate" hreflang="en" href="https://quotidia-app.github.io/cosylov/en/">
+<style>
+  :root{--bg:#FAF4EE;--ink:#2B1418;--muted:#6b5056;--bord:#4A1622;--or:#D9A657;--card:#FFFFFF}
+  @media(prefers-color-scheme:dark){:root{--bg:#2A0E15;--ink:#F5E9DF;--muted:#cdb7ad;--card:#3a1620}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{background:linear-gradient(160deg,#4A1622,#2A0E15);color:#FAF4EE;padding:56px 20px 64px;text-align:center}
+  .logo{width:72px;height:72px;border-radius:20px;background:#7A1F2E;display:inline-flex;align-items:center;justify-content:center;font-size:34px;color:var(--or);border:1px solid #D9A65766}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:2.4rem;margin:16px 0 6px;color:#FAF4EE}
+  .promesse{text-wrap:balance;color:#E7C07E;font-size:1.15rem;margin:0}
+  main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+  .cartes{display:grid;gap:14px;margin:8px 0 28px}
+  .carte{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 1px 0 #0000000d}
+  .carte b{display:block;margin-bottom:2px}
+  .bientot{display:inline-block;background:var(--bord);color:#FAF4EE;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none}
+  footer{font-size:.9rem;color:var(--muted);text-align:center;padding:24px 20px 40px}
+  footer a{color:inherit}
+  #temoignages{display:none}
+</style>
+</head>
+<body>
+<header>
+  <p style="text-align:right;margin:-36px 0 12px;font-size:.95rem"><a style="color:#E7C07E;padding:10px 0;display:inline-block" lang="fr" href="../">Français</a></p>
+  <div class="logo"><svg width="50" height="34" viewBox="0 0 150 100" fill="none" stroke-width="11" aria-hidden="true"><circle cx="54" cy="50" r="36" stroke="#E8B4B8"/><circle cx="96" cy="50" r="36" stroke="#D9A657"/></svg></div>
+  <h1>Cosylov</h1>
+  <p class="promesse">The social network just for the two of you.</p>
+</header>
+<main>
+  <p>Cosylov helps couples really talk, laugh together and understand each other better, a few minutes a day. No account required. If you link your phones, what you share is encrypted: only the two of you can read it.</p>
+  <div class="cartes">
+    <div class="carte"><b>📖 Your story</b>Every evening, one more page in a book with both your names, and both your answers.</div>
+    <div class="carte"><b>🔗 Your partner installs nothing</b>One link is enough: they answer, then discover your answer.</div>
+    <div class="carte"><b>💬 The evening question</b>One question to ask each other, to find out what your partner really thinks.</div>
+    <div class="carte"><b>🎲 Couple games</b>“Which one of us?”, “Would you rather?”, “How well do you know me?”… made for laughing together.</div>
+    <div class="carte"><b>🧭 Let’s talk about it</b>Guided conversations for the real topics (money, families, plans), calmly.</div>
+    <div class="carte"><b>📚 Sourced advice</b>Short, practical, drawn from relationship psychology.</div>
+  </div>
+  <p style="text-align:center"><span class="bientot">Coming soon to iPhone and Android</span></p>
+  <p style="text-align:center"><a style="color:#7A1F2E;font-size:.92rem" href="https://groups.google.com/g/lkstudio-testeurs">Try the app before launch (Android)</a></p>
+  <p style="font-size:.95rem">Read: <a style="color:inherit" href="../questions-for-couples/">Questions for couples</a></p>
+  <section id="temoignages"><h2>What couples say</h2><div id="liste"></div></section>
+</main>
+<footer>
+  Cosylov · published by LKStudio (Belgium) · <a href="mailto:complicesappcontact@gmail.com">complicesappcontact@gmail.com</a><br>
+  <a href="../aide/">Help</a> · <a href="../confidentialite/">Privacy policy</a> · <a href="../suppression-compte/">Delete your account</a>
+</footer>
+<script>
+// « Ils en parlent » : seulement les témoignages ACCEPTÉS (avec accord de publication), lus dans config.json. Vide = section masquée.
+fetch('/complices/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const t=(c.temoignages||[]);if(!t.length)return;
+const l=document.getElementById('liste');t.forEach(x=>{const d=document.createElement('div');d.className='carte';d.style.marginBottom='12px';d.textContent='« '+x.texte+' » — '+x.prenom;l.appendChild(d)});
+document.getElementById('temoignages').style.display='block'}).catch(()=>{});
+</script>
+</body>
+</html>
