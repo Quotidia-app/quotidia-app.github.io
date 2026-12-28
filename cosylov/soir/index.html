@@ -59,6 +59,19 @@ async function rpc(f, corps) {
   if (!r.ok) throw Object.assign(new Error('rpc'), { inconnu: /lien inconnu/.test(x) });
   return x ? JSON.parse(x) : null;
 }
+// Réponse avec la voix (appli : src/features/voix/voix.ts) : « 🎙️ 0:12 » + le numéro du son en caractères invisibles.
+const VOIX = {"fr": ["{0} t’a répondu avec sa voix.", "Cette voix n’est plus disponible."], "en": ["{0} answered you with their voice.", "This voice message is no longer available."], "es": ["{0} te ha respondido con su voz.", "Este mensaje de voz ya no está disponible."], "pt": ["{0} respondeu com a própria voz.", "Esta mensagem de voz já não está disponível."], "de": ["{0} hat dir gesprochen geantwortet.", "Diese Sprachnachricht ist nicht mehr verfügbar."], "it": ["{0} ti ha risposto con la sua voce.", "Questo messaggio vocale non è più disponibile."]};
+function numeroVoix(x) { const r = /^\u{1F399}\uFE0F \d+:\d\d([\uFE00-\uFE0F]{32})$/u.exec(x.trim()); return r && [...r[1]].map((c) => (c.charCodeAt(0) - 0xfe00).toString(16)).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); }
+function lecteur(id) {
+  const z = el('div', {}, el('p', { class: 'doux' }, '…')), non = () => z.replaceChildren(el('p', { class: 'doux' }, VOIX[lang][1]));
+  (async () => {
+    const x = await rpc('partage_morceaux_lire', { p_partage: id }); if (!Array.isArray(x) || !x.length) return non();
+    const o = Uint8Array.from(atob(x.join('').slice(3)), (c) => c.charCodeAt(0));
+    const son = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12) }, cle, o.slice(12));
+    z.replaceChildren(el('audio', { controls: true, preload: 'auto', style: 'width:100%', src: URL.createObjectURL(new Blob([son], { type: 'audio/mp4' })) }));
+  })().catch(non);
+  return z;
+}
 const envoyer = async (jour, texte) => rpc('reponse_envoyer', { p_jour: jour, p_qui: 'b', p_contenu: await sceller(texte) });
 async function lire(jour) { const r = await rpc('reponses_lire', { p_jour: jour, p_qui: 'b' }); return r && { moi: r.moi, pret: r.autre_a_repondu, autre: r.autre ? await ouvrir(r.autre) : null }; }
 
@@ -104,8 +117,9 @@ function ecrire(pret) {
   voir(titre(), el('p', { class: pret ? '' : 'doux' }, t(pret ? 5 : 6, nom)), z, el('label', { class: 'accord' }, ok, el('span', {}, ACCORD[lang][0].split('{0}').join(nom) + ' ', el('a', { href: '../confidentialite/' }, ACCORD[lang][1]))), b, msg, el('div', { class: 'pousse' }), invite());
 }
 function decouvrir(texte) {
+  const voix = numeroVoix(texte);
   voir(titre(), el('button', { class: 'carte fermee', onclick: () => {
-    voir(titre(), el('div', { class: 'carte' }, el('b', {}, nom), el('p', { class: 'dite', lang: P.l }, texte.startsWith(PASSE) ? texte.slice(1) : lang === 'fr' ? `«\u00a0${texte}\u00a0»` : `“${texte}”`)), mien(), Object.keys(miens()).length === 1 && !texte.startsWith(PASSE) && el('p', { class: 'marque' }, t(24)), el('p', {}, t(15)), el('p', { class: 'doux' }, t(16)), el('div', { class: 'pousse' }), invite()); scrollTo(0, 0);
+    voir(titre(), el('div', { class: 'carte' }, el('b', {}, nom), voix ? el('p', { class: 'doux' }, VOIX[lang][0].split('{0}').join(nom)) : null, voix ? lecteur(voix) : el('p', { class: 'dite', lang: P.l }, texte.startsWith(PASSE) ? texte.slice(1) : lang === 'fr' ? `«\u00a0${texte}\u00a0»` : `“${texte}”`)), mien(), Object.keys(miens()).length === 1 && !texte.startsWith(PASSE) && el('p', { class: 'marque' }, t(24)), el('p', {}, t(15)), el('p', { class: 'doux' }, t(16)), el('div', { class: 'pousse' }), invite()); scrollTo(0, 0);
   } }, el('span', { class: 'dite' }, t(12, nom)), el('span', { class: 'doux' }, t(13))));
 }
 demarrer();
