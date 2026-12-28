@@ -23,6 +23,7 @@
   footer{font-size:.9rem;color:var(--muted);text-align:center;padding:24px 20px 40px}
   footer a{color:inherit}
   #temoignages{display:none}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -33,6 +34,13 @@
   <p class="promesse">Le réseau social rien que pour vous deux.</p>
 </header>
 <main>
+  <!-- Le jour de la sortie : mettre le lien App Store (et Google Play) dans complices/config.json → "sortie". La page change toute seule ; après le 10 février, le texte de lancement disparaît tout seul. -->
+  <div id="sortie" hidden style="text-align:center">
+    <p style="font-family:Georgia,serif;font-size:1.35rem;line-height:1.4;text-wrap:balance">Ce soir, une question. Sa réponse reste cachée tant que tu n’as pas répondu.</p>
+    <p><a id="ios" class="bientot" hidden>Télécharger sur l’App Store</a> <a id="android" class="bientot" hidden>Télécharger sur Google Play</a></p>
+    <p id="offre" class="carte" hidden><b>Tout est gratuit jusqu’au 10 février 2027.</b>Sans carte à enregistrer. Installez Cosylov avant cette date et gardez le prix fondateur : 19,99 € la 1re année pour vous deux, puis 34,99 € par an si vous continuez. Il reste valable 7 jours après votre essai.<br><small style="color:var(--muted)">Prix en zone euro.</small></p>
+    <p id="essai" class="carte" hidden><b>7 jours d’essai, sans carte.</b>Ensuite, la question du soir reste gratuite. Un seul abonnement pour vous deux.</p>
+  </div>
   <p>Cosylov aide les couples à se parler vraiment, à rire ensemble et à mieux se comprendre, quelques minutes par jour. Sans compte obligatoire. Si vous reliez vos téléphones, vos échanges sont chiffrés : vous seuls pouvez les lire.</p>
   <div class="cartes">
     <div class="carte"><b>📖 Votre histoire</b>Chaque soir, une page de plus dans un livre à vos deux prénoms, avec vos deux réponses.</div>
@@ -42,7 +50,7 @@
     <div class="carte"><b>🧭 Parlons-en</b>Des conversations guidées pour aborder les vrais sujets (argent, familles, projets) sans se disputer.</div>
     <div class="carte"><b>📚 Des conseils sourcés</b>Courts, concrets, tirés de la psychologie du couple.</div>
   </div>
-  <p style="text-align:center"><span class="bientot">Bientôt sur iPhone et Android</span></p>
+  <div id="avant"><p style="text-align:center"><span class="bientot">Bientôt sur iPhone et Android</span></p></div>
   <p style="text-align:center"><a style="color:#7A1F2E;font-size:.92rem" href="https://groups.google.com/g/lkstudio-testeurs">Tester l’appli en avant-première (Android)</a></p>
   <p style="font-size:.95rem">À lire : <a style="color:inherit" href="questions-couple/">100 questions à se poser en couple</a> · <a style="color:inherit" href="couple-a-distance/">Questions pour couple à distance</a> · <a style="color:inherit" href="tu-preferes-couple/">« Tu préfères ? » version couple</a> · <a style="color:inherit" lang="en" href="questions-for-couples/">Questions for couples</a></p>
   <section id="temoignages"><h2>Ils en parlent</h2><div id="liste"></div></section>
@@ -56,6 +64,11 @@
 fetch('/complices/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const t=(c.temoignages||[]);if(!t.length)return;
 const l=document.getElementById('liste');t.forEach(x=>{const d=document.createElement('div');d.className='carte';d.style.marginBottom='12px';d.textContent='« '+x.texte+' » — '+x.prenom;l.appendChild(d)});
 document.getElementById('temoignages').style.display='block'}).catch(()=>{});
+// Sortie : lien du magasin rempli dans config.json = « Bientôt » laisse la place aux boutons.
+fetch('/complices/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const o=c.sortie||{},$=i=>document.getElementById(i);if(!o.ios&&!o.android)return;
+for(const k of ['ios','android'])if(/^https:/.test(o[k]||'')){$(k).href=o[k];$(k).hidden=false}
+const fin=new Date(((c.lancement||{}).gratuitJusqua||'2027-02-10')+'T23:59:59');$(Date.now()<=fin&&!c.premiumActif?'offre':'essai').hidden=false;
+$('sortie').hidden=false;$('avant').hidden=true}).catch(()=>{});
 </script>
 </body>
 </html>
