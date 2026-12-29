@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<title>Cosylov</title>
+<style>
+  @font-face { font-family: Fraunces; src: url(a/titre.ttf); font-weight: 600 }
+  @font-face { font-family: DMSans; src: url(a/texte.ttf); font-weight: 100 1000 }
+  body { margin: 0; min-height: 100vh; background: #2a0e15; color: #faf4ee; font-family: DMSans, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; text-align: center }
+  h1 { font: 600 26px Fraunces, serif; margin: 0 }
+  p { margin: 0; color: #dcc3c6 }
+  canvas, video { width: min(62vw, 34vh); border-radius: 22px; background: #4a1622 }
+  #piste { width: min(62vw, 34vh); height: 5px; border-radius: 3px; background: #ffffff33; overflow: hidden }
+  #barre { height: 100%; width: 0; background: #e0b15c }
+  button, a { font: 700 16px DMSans, sans-serif; border-radius: 99px; padding: 14px 28px; border: 0; background: #e0b15c; color: #2a0e15; text-decoration: none }
+  a { background: none; border: 1px solid #faf4ee; color: #faf4ee }
+  [hidden] { display: none !important }
+</style>
+<canvas id="vue" width="270" height="480"></canvas>
+<video id="video" controls playsinline hidden></video>
+<div id="piste"><div id="barre"></div></div>
+<h1 id="titre">Cosylov</h1>
+<p id="aide"></p>
+<button id="partager" hidden></button>
+<a id="telecharger" hidden></a>
+<script src="video.js"></script>
+</html>
