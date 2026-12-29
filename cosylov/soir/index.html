@@ -29,6 +29,14 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #F
 // UN SEUL LIEN, envoyé une fois : …/soir/#c=CODE. Même chiffrement et même serveur que l'appli (src/features/lien/ : lien.ts, chiffre.ts, soirsWeb.ts).
 // Le code reste après le #, il n'arrive jamais au site. Le serveur ne reçoit qu'une empreinte et des textes chiffrés.
 const BASE = window.COSY_TEST || 'https://c--2e017ad2-7e54-440b-aa70-7b4ca24e52b8-prod.lovable.cloud', PUB = 'sb_publishable_LR76JRiR7bUgZ97zf3cVyQ_tfF4fGfC';
+const NAV = {
+  fr: ['Vos photos, vos jeux et vos soirs passés sont dans Cosylov. Rien à installer.', 'Ouvrir Cosylov'],
+  en: ['Your photos, games and past evenings are in Cosylov. Nothing to install.', 'Open Cosylov'],
+  es: ['Vuestras fotos, juegos y noches pasadas están en Cosylov. Nada que instalar.', 'Abrir Cosylov'],
+  pt: ['As fotos, os jogos e as noites passadas de vocês estão no Cosylov. Nada para instalar.', 'Abrir o Cosylov'],
+  de: ['Eure Fotos, Spiele und vergangenen Abende sind in Cosylov. Nichts zu installieren.', 'Cosylov öffnen'],
+  it: ['Le vostre foto, i giochi e le serate passate sono in Cosylov. Niente da installare.', 'Apri Cosylov'],
+};
 const JOUR_WEB = '1200-01-01', PASSE = '\u2063';
 const T = {
   fr: ['Cette page a besoin du lien complet. Redemande-le à la personne qui te l’a envoyé.', 'Ce lien ne marche plus. Demande-en un nouveau.', 'Pas de connexion. Réessaie dans un instant.', 'Réessayer', '{0} n’a pas ouvert Cosylov depuis 2 jours. Dis-lui de l’ouvrir, et la question reviendra ici.', '{0} a déjà répondu. À toi, et tu découvriras sa réponse.', 'Réponds en premier : {0} ne verra ta réponse qu’après avoir répondu aussi.', 'Ta réponse', 'Écris ta réponse…', 'Envoyer ma réponse', 'C’est envoyé', 'Reviens sur ce même lien un peu plus tard : la réponse de {0} s’affichera ici.', 'La réponse de {0}', 'Touche pour la découvrir', 'Toi', 'Et maintenant, posez le téléphone et parlez-en.', 'Demain, une nouvelle question sur ce même lien. Garde-le !', 'Chiffré : seulement vous deux pouvez lire vos réponses.', 'Tu as déjà répondu {0} soirs. Avec l’appli, tu reçois un rappel le soir, et vos réponses sont gardées.', 'Installer Cosylov', 'J’ai déjà l’appli : relier nos téléphones', 'L’appli arrive bientôt. En attendant, tout se passe ici.', 'ton ou ta partenaire', 'Une question pour vous deux', 'C’est votre première page à deux.'],
@@ -78,7 +86,9 @@ async function lire(jour) { const r = await rpc('reponses_lire', { p_jour: jour,
 let P, jour, nom;
 const CLE = 'cosy.soirs.' + code.slice(0, 4), miens = () => mem.lire(CLE) || {};
 const invite = () => {
-  const n = Object.keys(miens()).length, lien = lienAppli();
+  const n = Object.keys(miens()).length, lien = lienAppli(code);
+  // Android : l'appli entière s'ouvre dans le navigateur, dès le premier soir.
+  if (enNavigateur()) return el('div', { class: 'bas' }, el('p', {}, NAV[lang][0]), el('a', { class: 'b', href: lien }, NAV[lang][1]), el('p', { class: 'doux' }, t(17)));
   return el('div', { class: 'bas' }, n >= 3 && lien && el('p', {}, t(18, n)), n >= 3 && lien && el('a', { class: 'b', href: lien }, t(19)), !lien ? el('p', { class: 'doux' }, t(21)) : el('a', { href: `../lier/?c=${code}` }, t(20)), el('p', { class: 'doux' }, t(17)));
 };
 const souci = (n, encore) => voir(el('h1', {}, t(23)), el('p', {}, t(n, nom)), encore && el('button', { onclick: demarrer }, t(3)));

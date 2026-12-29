@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Votre dessin animé à deux, gratuit · Cosylov</title>
+<meta name="description" content="Deux prénoms, deux personnages, et votre dessin animé est prêt en une minute. Gratuit, sans rien installer." />
+<meta property="og:title" content="Votre dessin animé à deux" /><meta property="og:description" content="Deux prénoms, et vous voilà en dessin animé. Gratuit, rien à installer." />
+<meta property="og:image" content="https://quotidia-app.github.io/cosylov/dessin-anime/partage.jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
+<style>
+  @font-face { font-family: Fraunces; src: url(../video/a/titre.ttf); font-weight: 600; font-display: swap }
+  @font-face { font-family: DMSans; src: url(../video/a/texte.ttf); font-weight: 100 1000; font-display: swap }
+  * { box-sizing: border-box } [hidden] { display: none !important }
+  body { margin: 0; min-height: 100vh; background: #faf4ee; color: #2b1418; font: 16px/1.45 DMSans, system-ui, sans-serif }
+  main { max-width: 460px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 18px }
+  .marque { font: 600 19px Fraunces, serif; color: #7a1f2e; text-decoration: none }
+  h1 { font: 600 32px/1.15 Fraunces, serif; margin: 0; text-wrap: balance } h2 { font: 700 16px DMSans, sans-serif; margin: 0 0 8px }
+  p { margin: 0 } .doux { color: #6b5056 }
+  #scene { position: relative; border-radius: 26px; overflow: hidden; background: #8fc4e8 } #scene canvas { display: block; width: 100% }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+  .perso { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+  input { width: 100%; font: 600 20px Fraunces, serif; text-align: center; padding: 11px 8px; border: 1px solid #e6d8d0; border-radius: 16px; background: #fff; color: inherit }
+  input:focus { outline: 2px solid #d9a657; border-color: transparent }
+  .tons { display: flex; justify-content: space-between } .tons button { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0002; padding: 0; cursor: pointer; position: relative } .tons button::after { content: ''; position: absolute; inset: -9px -2px }
+  .tons button[aria-pressed=true] { box-shadow: 0 0 0 2px #7a1f2e }
+  .petit { font: 600 14px DMSans, sans-serif; border: 1px solid #e6d8d0; background: #fff; color: #7a1f2e; border-radius: 99px; padding: 10px 6px; cursor: pointer }
+  .choix { display: flex; flex-direction: column; gap: 8px } .choix button { display: flex; align-items: center; gap: 12px; text-align: left; font: 600 16px DMSans, sans-serif; color: inherit; background: #fff; border: 1px solid #e6d8d0; border-radius: 18px; padding: 10px 14px; cursor: pointer }
+  .choix button[aria-pressed=true] { border-color: #7a1f2e; box-shadow: inset 0 0 0 1px #7a1f2e } .choix img { width: 38px; height: 38px; object-fit: contain }
+  .grand { font: 700 17px DMSans, sans-serif; border: 0; border-radius: 99px; padding: 16px 28px; background: #7a1f2e; color: #fff; cursor: pointer; text-align: center; text-decoration: none; display: block }
+  .grand:disabled { opacity: .4 } .or { background: #d9a657; color: #2a0e15 } .trait { background: none; color: #7a1f2e; box-shadow: inset 0 0 0 1px #7a1f2e }
+  #atelier { align-items: center; text-align: center } #atelier canvas, video { width: min(76vw, 44vh); border-radius: 24px; background: #4a1622 }
+  #piste { width: min(76vw, 44vh); height: 6px; border-radius: 3px; background: #0001; overflow: hidden } #barre { height: 100%; width: 0; background: #d9a657 }
+  #atelier .grand { width: 100% } .carte { background: #4a1622; color: #faf4ee; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; width: 100% }
+  .carte b { font: 600 22px/1.25 Fraunces, serif }
+</style>
+<main id="reglages">
+  <a class="marque" href="../">Cosylov</a>
+  <h1 data-t="h1"></h1>
+  <p class="doux" data-t="aide"></p>
+  <div id="scene"><canvas id="apercu" width="720" height="560"></canvas></div>
+  <div class="deux" id="persos"></div>
+  <div><h2 data-t="quoi"></h2><div class="choix" id="choix"></div></div>
+  <button class="grand" id="creer" data-t="creer"></button>
+  <p class="doux" style="font-size:14px;text-align:center" data-t="secret"></p>
+</main>
+<main id="atelier" hidden>
+  <a class="marque" href="../">Cosylov</a>
+  <canvas id="vue" width="360" height="640"></canvas>
+  <video id="video" controls playsinline loop hidden></video>
+  <div id="piste"><div id="barre"></div></div>
+  <h1 id="titre"></h1>
+  <p class="doux" id="etat"></p>
+  <button class="grand or" id="partager" hidden></button>
+  <a class="grand trait" id="telecharger" hidden></a>
+  <div class="carte" id="suite" hidden><b data-t="suite"></b><p data-t="suite2"></p><a class="grand or" id="appli" data-t="appli"></a><p id="bientot" data-t="bientot" hidden></p></div>
+  <button class="petit" id="encore" style="padding:12px 22px" data-t="encore" hidden></button>
+</main>
+<script>var DOSSIER = '../video/a/';</script>
+<script src="../appli.js"></script>
+<script src="mini.js"></script>
+</html>

@@ -1,0 +1,29 @@
+# Recopie chaque nuit la version navigateur de Cosylov (posée chez Expo par le dépôt de l'appli) dans cosylov/app/.
+# Dépôt public : ces minutes ne sont pas comptées. À la main : Actions → Version navigateur → Run workflow.
+name: Version navigateur
+on:
+  schedule: [{ cron: '37 3 * * *' }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: navigateur }
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          U=https://cosylov.expo.app
+          curl -fsS "$U/liste.txt" -o /tmp/liste.txt || { echo "Rien de posé chez Expo"; exit 0; }
+          grep -qx index.html /tmp/liste.txt || { echo "Liste incomplète, on ne touche à rien"; exit 1; }
+          cmp -s /tmp/liste.txt cosylov/app/liste.txt && { echo "Déjà à jour"; exit 0; }
+          mkdir -p /tmp/n && cd /tmp/n
+          while read -r f; do case "$f" in *..*|/*) exit 1;; esac; mkdir -p "$(dirname "$f")"; curl -fsS --retry 3 "$U/$f" -o "$f"; done < /tmp/liste.txt
+          cd "$GITHUB_WORKSPACE"
+          # On garde les fichiers de la version précédente : un onglet ouvert en a encore besoin.
+          cat cosylov/app/liste.txt 2>/dev/null | sort > /tmp/avant.txt || true
+          find cosylov/app -type f | sed 's#^cosylov/app/##' | sort > /tmp/tout.txt
+          comm -23 /tmp/tout.txt /tmp/avant.txt | while read -r f; do rm -f "cosylov/app/$f"; done
+          cp -r /tmp/n/. cosylov/app/ && cp /tmp/liste.txt cosylov/app/liste.txt
+          git config user.name robot && git config user.email noreply@github.com
+          git add -A cosylov/app && git commit -qm "Version navigateur à jour" && git push

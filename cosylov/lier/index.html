@@ -32,7 +32,9 @@ small{color:#CDB7AD}
 var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 var $ = function (i) { return document.getElementById(i); };
 if (c) { $('code').textContent = c.replace(/(.{4})(?=.)/g, '$1-'); $('ouvrir').href = 'complices://lier?c=' + c; }
-if (lienAppli()) $('installer').href = lienAppli();
+// Android : tout de suite, dans le navigateur, sans rien installer.
+if (enNavigateur()) { $('ouvrir').href = lienAppli(c); $('installer').remove(); $('code').remove(); }
+else if (lienAppli()) $('installer').href = lienAppli();
 var T = {
   en: ['Your partner is waiting for you', 'One question every night. You both answer, then discover each other’s reply.', '1. Install Cosylov', '2. Open and link us', 'If button 2 does nothing, open Cosylov and enter this code in the box on the very first screen:'],
   es: ['Tu pareja te espera', 'Una pregunta cada noche. Cada uno responde y luego descubrís la respuesta del otro.', '1. Instalar Cosylov', '2. Abrir y conectarnos', 'Si el botón 2 no hace nada, abre Cosylov y escribe este código en la casilla de la primera pantalla:'],
@@ -40,7 +42,16 @@ var T = {
   de: ['Dein Schatz wartet auf dich', 'Jeden Abend eine Frage. Ihr antwortet beide und entdeckt dann die Antwort des anderen.', '1. Cosylov installieren', '2. Öffnen und verbinden', 'Wenn Knopf 2 nichts tut: Cosylov öffnen und diesen Code im Feld auf dem ersten Bildschirm eingeben:'],
   it: ['La tua metà ti aspetta', 'Una domanda ogni sera. Rispondete entrambi, poi scoprite la risposta dell’altro.', '1. Installa Cosylov', '2. Apri e collegaci', 'Se il pulsante 2 non fa nulla, apri Cosylov e scrivi questo codice nella casella della prima schermata:']
 };
+var N = {
+  fr: ['Ouvrir Cosylov', 'Rien à installer : tout s’ouvre ici, dans ton navigateur.'],
+  en: ['Open Cosylov', 'Nothing to install: it all opens right here, in your browser.'],
+  es: ['Abrir Cosylov', 'Nada que instalar: todo se abre aquí, en tu navegador.'],
+  pt: ['Abrir o Cosylov', 'Nada para instalar: tudo abre aqui, no navegador.'],
+  de: ['Cosylov öffnen', 'Nichts zu installieren: Alles öffnet sich hier in deinem Browser.'],
+  it: ['Apri Cosylov', 'Niente da installare: si apre tutto qui, nel tuo browser.']
+};
 var l = (navigator.language || 'fr').slice(0, 2), t = T[l];
-if (t) { document.documentElement.lang = l; ['t', 'p', 'installer', 'ouvrir', 'n'].forEach(function (id, i) { $(id).textContent = t[i]; }); }
+if (t) { document.documentElement.lang = l; ['t', 'p', 'installer', 'ouvrir', 'n'].forEach(function (id, i) { if ($(id)) $(id).textContent = t[i]; }); }
+if (enNavigateur()) { var m = N[l] || N.en; $('ouvrir').textContent = m[0]; $('n').textContent = m[1]; }
 </script>
 </body></html>
