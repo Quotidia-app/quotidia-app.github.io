@@ -158,7 +158,7 @@ function fin() {
   const lien = lienAppli();
   voir(false, el('div', { class: 'milieu' }, el('h1', {}, t(`${points} sur 5`, `${points} of 5`)),
     el('h2', {}, cible === null ? (points === 5 ? t('Vous êtes d’accord sur tout !', 'You agree on everything!') : points > 2 ? t('Vous vous connaissez bien.', 'You know each other well.') : t('Vous avez de quoi parler ce soir !', 'Plenty to talk about tonight!')) : points > cible ? t(`Vous gagnez ${points} à ${cible} !`, `You win ${points} to ${cible}!`) : points === cible ? t('Égalité !', 'It’s a tie!') : t(`L’autre couple gagne ${cible} à ${points}.`, `The other couple wins ${cible} to ${points}.`)),
-    lien ? el('p', { class: 'doux' }, t('Envie d’une question rien que pour vous deux, chaque soir ?', 'Want a question just for the two of you, every night?')) : el('p', { class: 'doux' }, t('Cosylov, l’appli pour vous deux, arrive bientôt.', 'Cosylov, the app for you two, is coming soon.'))),
+    lien ? el('p', { class: 'doux' }, t('Envie d’une question rien que pour vous deux, chaque soir ?', 'Want a question just for the two of you, every night?')) : el('p', { class: 'doux' }, t('Cosylov, l’appli pour vous deux, arrive bientôt.', 'Cosylov, the app for you two, is coming soon.'), ' ', el('a', { href: lienRappel(FR ? 'fr' : 'en'), style: 'color:inherit' }, RAPPEL[FR ? 'fr' : 'en']))),
     lien && el('a', { class: 'b', href: lien }, enNavigateur() ? t('Ouvrir Cosylov', 'Open Cosylov') : t('Installer Cosylov', 'Get Cosylov')), rendre, b,
     el('button', { class: 's', onclick: () => { serie = (serie % NB) + 1; cible = null; i = points = 0; if (loin) { if (!loin.recu) noms.reverse(); loin = { a: '' }; seul('a'); } else choisir(0); } }, t('Encore 5 questions', '5 more questions')));
 }

@@ -30,6 +30,7 @@
   #atelier { align-items: center; text-align: center } #atelier canvas, video { width: min(76vw, 44vh); border-radius: 24px; background: #4a1622 }
   #piste { width: min(76vw, 44vh); height: 6px; border-radius: 3px; background: #0001; overflow: hidden } #barre { height: 100%; width: 0; background: #d9a657 }
   #atelier .grand { width: 100% } .carte { background: #4a1622; color: #faf4ee; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; width: 100% }
+  #bientot[hidden] + #rappel { display: none }
   .carte b { font: 600 22px/1.25 Fraunces, serif }
 </style>
 <main id="reglages">
@@ -51,10 +52,11 @@
   <p class="doux" id="etat"></p>
   <button class="grand or" id="partager" hidden></button>
   <a class="grand trait" id="telecharger" hidden></a>
-  <div class="carte" id="suite" hidden><b data-t="suite"></b><p data-t="suite2"></p><a class="grand or" id="appli" data-t="appli"></a><p id="bientot" data-t="bientot" hidden></p></div>
+  <div class="carte" id="suite" hidden><b data-t="suite"></b><p data-t="suite2"></p><a class="grand or" id="appli" data-t="appli"></a><p id="bientot" data-t="bientot" hidden></p><a class="grand or" id="rappel"></a></div>
   <button class="petit" id="encore" style="padding:12px 22px" data-t="encore" hidden></button>
 </main>
 <script>var DOSSIER = '../video/a/';</script>
 <script src="../appli.js"></script>
 <script src="mini.js"></script>
+<script>{ const r = document.getElementById('rappel'), l = document.documentElement.lang; r.href = lienRappel(l); r.textContent = RAPPEL[l]; }</script>
 </html>

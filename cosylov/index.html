@@ -41,6 +41,8 @@
     <p id="offre" class="carte" hidden><b>Tout est gratuit jusqu’au 10 février 2027.</b>Sans carte à enregistrer. Installez Cosylov avant cette date et gardez le prix fondateur : 19,99 € la 1re année pour vous deux, puis 34,99 € par an si vous continuez. Il reste valable 7 jours après votre essai.<br><small style="color:var(--muted)">Prix en zone euro.</small></p>
     <p id="essai" class="carte" hidden><b>7 jours d’essai, sans carte.</b>Ensuite, la question du soir reste gratuite. Un seul abonnement pour vous deux.</p>
   </div>
+  <div id="avant" style="text-align:center;margin:0 0 26px"><p style="margin:0 0 12px">Bientôt sur iPhone et Android</p>
+    <a class="bientot" data-rappel="fr" href="/cosylov/rappel/?lang=fr">🔔 Rappelle-moi le jour de la sortie<small data-jour="Sur iPhone, prévu le {0}" style="display:block;font-weight:400;font-size:.84rem;opacity:.8"></small></a></div>
   <p>Cosylov aide les couples à se parler vraiment, à rire ensemble et à mieux se comprendre, quelques minutes par jour. Sans compte obligatoire. Si vous reliez vos téléphones, vos échanges sont chiffrés : vous seuls pouvez les lire.</p>
   <div class="cartes">
     <div class="carte"><b>📖 Votre histoire</b>Chaque soir, une page de plus dans un livre à vos deux prénoms, avec vos deux réponses.</div>
@@ -50,7 +52,6 @@
     <div class="carte"><b>🧭 Parlons-en</b>Des conversations guidées pour aborder les vrais sujets (argent, familles, projets) sans se disputer.</div>
     <div class="carte"><b>📚 Des conseils sourcés</b>Courts, concrets, tirés de la psychologie du couple.</div>
   </div>
-  <div id="avant"><p style="text-align:center"><span class="bientot">Bientôt sur iPhone et Android</span></p></div>
   <a class="carte" href="dessin-anime/" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;margin:0 0 20px"><img src="video/a/pigeon.webp" alt="" width="54" height="54" style="object-fit:contain"><span><b>Vous deux, en dessin animé</b>Vos prénoms, une petite histoire, une vidéo à partager. Gratuit, tout de suite. ›</span></a>
   <p style="text-align:center"><a style="color:#7A1F2E;font-size:.92rem" href="https://groups.google.com/g/lkstudio-testeurs">Tester l’appli en avant-première (Android)</a></p>
   <p style="font-size:.95rem">À lire : <a style="color:inherit" href="questions-couple/">100 questions à se poser en couple</a> · <a style="color:inherit" href="couple-a-distance/">Questions pour couple à distance</a> · <a style="color:inherit" href="tu-preferes-couple/">« Tu préfères ? » version couple</a> · <a style="color:inherit" lang="en" href="questions-for-couples/">Questions for couples</a></p>
@@ -60,6 +61,7 @@
   Cosylov · édité par LKStudio (Belgique) · <a href="mailto:complicesappcontact@gmail.com">complicesappcontact@gmail.com</a><br>
   <a href="aide/">Aide</a> · <a href="confidentialite/">Politique de confidentialité</a> · <a href="suppression-compte/">Supprimer son compte</a>
 </footer>
+<script src="appli.js"></script>
 <script>
 // « Ils en parlent » : seulement les témoignages ACCEPTÉS (avec accord de publication), lus dans config.json. Vide = section masquée.
 fetch('/complices/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const t=(c.temoignages||[]);if(!t.length)return;

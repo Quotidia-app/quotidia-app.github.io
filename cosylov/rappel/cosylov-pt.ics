@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LKStudio//Cosylov//FR
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sortie@cosylov
+DTSTAMP:20261229T150000Z
+DTSTART:20270124T190000
+DTEND:20270124T193000
+SUMMARY:O Cosylov sai esta noite 💞
+DESCRIPTION:A rede social só para vocês dois. Instala a app aqui: https
+ ://quotidia-app.github.io/cosylov/en/
+URL:https://quotidia-app.github.io/cosylov/en/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cosylov
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

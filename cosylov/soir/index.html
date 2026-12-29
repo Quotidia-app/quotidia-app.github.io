@@ -89,7 +89,7 @@ const invite = () => {
   const n = Object.keys(miens()).length, lien = lienAppli(code);
   // Android : l'appli entière s'ouvre dans le navigateur, dès le premier soir.
   if (enNavigateur()) return el('div', { class: 'bas' }, el('p', {}, NAV[lang][0]), el('a', { class: 'b', href: lien }, NAV[lang][1]), el('p', { class: 'doux' }, t(17)));
-  return el('div', { class: 'bas' }, n >= 3 && lien && el('p', {}, t(18, n)), n >= 3 && lien && el('a', { class: 'b', href: lien }, t(19)), !lien ? el('p', { class: 'doux' }, t(21)) : el('a', { href: `../lier/?c=${code}` }, t(20)), el('p', { class: 'doux' }, t(17)));
+  return el('div', { class: 'bas' }, n >= 3 && lien && el('p', {}, t(18, n)), n >= 3 && lien && el('a', { class: 'b', href: lien }, t(19)), !lien ? el('p', { class: 'doux' }, t(21), ' ', surAndroid ? '' : el('a', { href: lienRappel(lang) }, RAPPEL[lang])) : el('a', { href: `../lier/?c=${code}` }, t(20)), el('p', { class: 'doux' }, t(17)));
 };
 const souci = (n, encore) => voir(el('h1', {}, t(23)), el('p', {}, t(n, nom)), encore && el('button', { onclick: demarrer }, t(3)));
 async function demarrer() {

@@ -41,6 +41,8 @@
     <p id="offre" class="carte" hidden><b>Everything is free until 10 February 2027.</b>No card needed. Install Cosylov before then and keep the founding price: €19.99 for the first year for both of you, then €34.99 a year if you continue. It stays valid for 7 days after your trial.<br><small style="color:var(--muted)">Prices in the euro area.</small></p>
     <p id="essai" class="carte" hidden><b>7-day trial, no card needed.</b>After that, the evening question stays free. One subscription for both of you.</p>
   </div>
+  <div id="avant" style="text-align:center;margin:0 0 26px"><p style="margin:0 0 12px">Coming soon to iPhone and Android</p>
+    <a class="bientot" data-rappel="en" href="/cosylov/rappel/?lang=en">🔔 Remind me on launch day<small data-jour="On iPhone, planned for {0}" style="display:block;font-weight:400;font-size:.84rem;opacity:.8"></small></a></div>
   <p>Cosylov helps couples really talk, laugh together and understand each other better, a few minutes a day. No account required. If you link your phones, what you share is encrypted: only the two of you can read it.</p>
   <div class="cartes">
     <div class="carte"><b>📖 Your story</b>Every evening, one more page in a book with both your names, and both your answers.</div>
@@ -51,7 +53,6 @@
     <div class="carte"><b>📚 Sourced advice</b>Short, practical, drawn from relationship psychology.</div>
   </div>
   <a class="carte" href="../dessin-anime/?lang=en" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;margin:0 0 20px"><img src="../video/a/pigeon.webp" alt="" width="54" height="54" style="object-fit:contain"><span><b>The two of you, as a cartoon</b>Your names, a little story, a video to share. Free, right now. ›</span></a>
-  <div id="avant"><p style="text-align:center"><span class="bientot">Coming soon to iPhone and Android</span></p></div>
   <p style="text-align:center"><a style="color:#7A1F2E;font-size:.92rem" href="https://groups.google.com/g/lkstudio-testeurs">Try the app before launch (Android)</a></p>
   <p style="font-size:.95rem">Read: <a style="color:inherit" href="../questions-for-couples/">Questions for couples</a></p>
   <section id="temoignages"><h2>What couples say</h2><div id="liste"></div></section>
@@ -60,6 +61,7 @@
   Cosylov · published by LKStudio (Belgium) · <a href="mailto:complicesappcontact@gmail.com">complicesappcontact@gmail.com</a><br>
   <a href="../aide/">Help</a> · <a href="../confidentialite/">Privacy policy</a> · <a href="../suppression-compte/">Delete your account</a>
 </footer>
+<script src="../appli.js"></script>
 <script>
 // « Ils en parlent » : seulement les témoignages ACCEPTÉS (avec accord de publication), lus dans config.json. Vide = section masquée.
 fetch('/complices/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{const t=(c.temoignages||[]);if(!t.length)return;

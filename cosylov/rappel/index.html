@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cosylov</title>
+<meta property="og:title" content="Cosylov"><meta property="og:image" content="https://quotidia-app.github.io/cosylov/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#3A0F1A;color:#F6EBDD;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:440px;margin:0 auto;padding:48px 22px 40px;text-align:center}
+.logo{font-family:Georgia,serif;font-size:28px;color:#D7B26A;text-decoration:none}
+h1{font:500 30px/1.2 Georgia,serif;margin:34px 0 10px;text-wrap:balance}
+p{margin:0 0 22px;text-wrap:pretty}.doux{opacity:.8;font-size:15px}
+.b{display:block;width:100%;border:0;border-radius:99px;padding:16px 20px;margin:0 0 12px;background:#D7B26A;color:#2A0E15;font:inherit;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer}
+.s{background:none;color:#F6EBDD;box-shadow:inset 0 0 0 1px #D7B26A99;font-weight:600}
+.carte{background:#4E1A27;border-radius:20px;padding:18px;margin:0 0 14px}.carte p{margin:0 0 14px}
+</style>
+</head>
+<body><main>
+<a class="logo" href="../">Cosylov</a>
+<h1 id="h"></h1><p id="p"></p>
+<div class="carte" id="dedans" hidden><p id="d"></p><button class="b" id="copier"></button></div>
+<a class="b" id="iphone"></a><a class="b s" id="google" target="_blank" rel="noopener"></a>
+<p class="doux" id="n" style="margin-top:20px"></p>
+</main>
+<script src="../appli.js"></script>
+<script>
+// titre, texte, calendrier du téléphone, Google Agenda, note, « tu es dans une autre appli », copier, copié, sortie, installer, titre de l'événement, détail de l'événement
+const T = {
+  fr: ['Le {0}, on te le rappelle', 'Ajoute la date à ton calendrier. Ton téléphone te préviendra le soir de la sortie.', 'Ajouter à mon calendrier', 'Ajouter à Google Agenda', 'Sans e-mail, sans inscription. C’est la date prévue sur iPhone : si elle change, on l’écrit ici.', 'TikTok et Instagram bloquent souvent l’ajout au calendrier. Copie le lien, puis colle-le dans Safari.', 'Copier le lien', 'Lien copié. Ouvre Safari et colle-le.', 'Cosylov est sortie !', 'Installer Cosylov', 'Cosylov sort ce soir 💞', 'Le réseau social rien que pour vous deux. Installe l’appli ici :'],
+  en: ['We’ll remind you on {0}', 'Add the date to your calendar. Your phone will let you know on launch evening.', 'Add to my calendar', 'Add to Google Calendar', 'No email, no sign-up. This is the planned date on iPhone: if it changes, we’ll say so here.', 'TikTok and Instagram often block adding to your calendar. Copy the link, then paste it in Safari.', 'Copy the link', 'Copied. Open Safari and paste it.', 'Cosylov is out!', 'Get Cosylov', 'Cosylov launches tonight 💞', 'The social network just for the two of you. Get the app here:'],
+  es: ['El {0} te lo recordamos', 'Añade la fecha a tu calendario. Tu teléfono te avisará la noche del lanzamiento.', 'Añadir a mi calendario', 'Añadir a Google Calendar', 'Sin correo, sin registro. Es la fecha prevista en iPhone: si cambia, lo escribiremos aquí.', 'TikTok e Instagram suelen bloquear el calendario. Copia el enlace y pégalo en Safari.', 'Copiar el enlace', 'Copiado. Abre Safari y pégalo.', '¡Cosylov ya está aquí!', 'Instalar Cosylov', 'Cosylov sale esta noche 💞', 'La red social solo para vosotros dos. Instala la app aquí:'],
+  pt: ['No dia {0}, nós lembramos-te', 'Adiciona a data ao teu calendário. O teu telemóvel avisa-te na noite do lançamento.', 'Adicionar ao meu calendário', 'Adicionar ao Google Agenda', 'Sem e-mail, sem registo. É a data prevista no iPhone: se mudar, escrevemos aqui.', 'O TikTok e o Instagram costumam bloquear o calendário. Copia o link e cola-o no Safari.', 'Copiar o link', 'Copiado. Abre o Safari e cola.', 'O Cosylov já chegou!', 'Instalar o Cosylov', 'O Cosylov sai esta noite 💞', 'A rede social só para vocês dois. Instala a app aqui:'],
+  de: ['Am {0} erinnern wir dich', 'Füge das Datum deinem Kalender hinzu. Dein Handy meldet sich am Abend des Starts.', 'Zu meinem Kalender hinzufügen', 'Zu Google Kalender hinzufügen', 'Ohne E-Mail, ohne Anmeldung. Das ist das geplante Datum fürs iPhone: Ändert es sich, steht es hier.', 'TikTok und Instagram blockieren den Kalender oft. Kopiere den Link und füge ihn in Safari ein.', 'Link kopieren', 'Kopiert. Öffne Safari und füge ihn ein.', 'Cosylov ist da!', 'Cosylov installieren', 'Cosylov startet heute Abend 💞', 'Das soziale Netzwerk nur für euch zwei. Hol dir die App hier:'],
+  it: ['Il {0} te lo ricordiamo', 'Aggiungi la data al tuo calendario. Il telefono ti avviserà la sera dell’uscita.', 'Aggiungi al mio calendario', 'Aggiungi a Google Calendar', 'Niente e-mail, niente iscrizione. È la data prevista su iPhone: se cambia, lo scriviamo qui.', 'TikTok e Instagram spesso bloccano il calendario. Copia il link e incollalo in Safari.', 'Copia il link', 'Copiato. Apri Safari e incollalo.', 'Cosylov è uscita!', 'Installa Cosylov', 'Cosylov esce stasera 💞', 'Il social network solo per voi due. Installa l’app qui:'],
+};
+const $ = (i) => document.getElementById(i);
+let l = (new URLSearchParams(location.search).get('lang') || navigator.language || 'fr').slice(0, 2).toLowerCase(); if (!T[l]) l = 'en';
+const t = T[l]; document.documentElement.lang = l;
+if (APPLI.ios) { $('h').textContent = t[8]; $('p').remove(); $('n').remove(); $('google').remove(); $('iphone').textContent = t[9]; $('iphone').href = lienAppli() || APPLI.ios; }
+else {
+  $('h').textContent = t[0].replace('{0}', jourSortie(l)); $('p').textContent = t[1]; $('iphone').textContent = t[2]; $('google').textContent = t[3]; $('n').textContent = t[4];
+  $('iphone').href = `cosylov-${l}.ics`;
+  const j = SORTIE.replace(/-/g, ''), adresse = `https://quotidia-app.github.io/cosylov/${l === 'fr' ? '' : 'en/'}`;
+  $('google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: t[10], dates: `${j}T190000/${j}T193000`, details: `${t[11]} ${adresse}` });
+  if (surAndroid) { $('iphone').before($('google')); $('google').className = 'b'; $('iphone').className = 'b s'; }
+  // Navigateur intégré de TikTok, Instagram, Facebook… sur iPhone : le fichier de calendrier n'y passe souvent pas.
+  if (surIphone && (/tiktok|musical_ly|bytedance|instagram|fban|fbav|snapchat/i.test(navigator.userAgent) || !/safari|crios|fxios|edgios/i.test(navigator.userAgent))) {
+    $('dedans').hidden = false; $('d').textContent = t[5]; $('copier').textContent = t[6]; $('iphone').hidden = true;
+    $('copier').onclick = async () => {
+      const u = `https://quotidia-app.github.io/cosylov/rappel/?lang=${l}`;
+      try { await navigator.clipboard.writeText(u); } catch { const z = document.createElement('textarea'); z.value = u; document.body.append(z); z.select(); document.execCommand('copy'); z.remove(); }
+      $('copier').textContent = t[7];
+    };
+  }
+}
+</script>
+</body>
+</html>
