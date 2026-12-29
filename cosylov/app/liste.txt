@@ -4,7 +4,7 @@ _expo/static/js/web/[id]-288eaa15975005eef14ab3697c8f4396.js
 _expo/static/js/web/[id]-4ea55f90d57ba2ad1724a18d222bd297.js
 _expo/static/js/web/[id]-8034d773700ae27c0db512b9a776880b.js
 _expo/static/js/web/[jeu]-2735509457412cf7a194072c2d245a6d.js
-_expo/static/js/web/__common-abc7b64d022f8f402020d7a2c7880e88.js
+_expo/static/js/web/__common-845f52a43bbc20826cadfb5ffcf7f087.js
 _expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js
 _expo/static/js/web/_layout-04e5711ba260c51f229e318f98add649.js
 _expo/static/js/web/_layout-f5adf8bf176191e50aafbb974925c312.js
@@ -28,11 +28,11 @@ _expo/static/js/web/facon-d-aimer-1eea58c2f8f5e57c7093759b5b008c0e.js
 _expo/static/js/web/film-e195d3245a234d3bddf5cd4fec3ddf87.js
 _expo/static/js/web/guide-6a61e0a1e53d24f41983a449b0c68b47.js
 _expo/static/js/web/histoire-f61e26b732d52a74c6692f11d0a2303f.js
+_expo/static/js/web/index-2804bcf82f4cdc85fdca3b7c42028f70.js
 _expo/static/js/web/index-43c0d4a1d122eb9b933d0dcb633cc863.js
 _expo/static/js/web/index-545b6cdd6d24e01c2b1d105fafb52a98.js
 _expo/static/js/web/index-73118ca6ec656355ad6ed4abba759450.js
 _expo/static/js/web/index-947da7a1ec7c2a38a9db15344cb7e29c.js
-_expo/static/js/web/index-adbad173b9145956498f959da09c80d6.js
 _expo/static/js/web/inviter-f0a9c8226d274dbec98fc5c51a3bd81f.js
 _expo/static/js/web/jeux-ca7a0a072a82f60cb677df3a96789f31.js
 _expo/static/js/web/lier-3c7cc151ffdfe6e2603c9b96f5138d2f.js
@@ -57,12 +57,12 @@ _expo/static/js/web/profil-b3ed31d00d0ef15e6fe99ffcf53551e8.js
 _expo/static/js/web/questions-b6d30286a51558a8257ecfb43943ab7b.js
 _expo/static/js/web/qui-a-dit-8e6f939b0d1292f4300c08eac57f436d.js
 _expo/static/js/web/rencontre-09c3021472a5a7d403feeca1fbee119b.js
-_expo/static/js/web/reponse-f1ff21439342bc753f0b0eb835eb7244.js
+_expo/static/js/web/reponse-85315c1d99745bf5f7a943c5026061a2.js
 _expo/static/js/web/secours-ec955b2cc1582dd5207662cb1dc09bff.js
 _expo/static/js/web/serie-86d812c6036993281b11ac8cac11d880.js
-_expo/static/js/web/soirs-b18089d16f463d648bde6d5636d61b5d.js
+_expo/static/js/web/soirs-c91aa013d1a2268c9b6d08ffd569f541.js
 _expo/static/js/web/souvenirs-4cfcc0d7189da97835174a7bf5f61618.js
-_expo/static/js/web/trois-b6b02061b84da64b4574226c681621e4.js
+_expo/static/js/web/trois-faaff4dfed84d96e279c905424abfa52.js
 _expo/static/js/web/trois-phrases-f5cc02de8b80ab69122a78c2a6a25b2c.js
 _expo/static/js/web/trouvailles-8e72c31d0cecc82a9c9ca295f93020cf.js
 _expo/static/js/web/un-mot-1d63c099ec1ea6870374e2165baced17.js
@@ -428,6 +428,7 @@ assets/node_modules/expo-router/assets/react-navigation/elements/search-icon.286
 assets/node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png
 assets/node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png
 attentions.html
+badge.png
 bienvenue.html
 bilan-annee.html
 cadeaux.html
@@ -477,6 +478,7 @@ secours.html
 serie.html
 soirs.html
 souvenirs.html
+sw.js
 trois-phrases.html
 trois.html
 trouvailles.html
