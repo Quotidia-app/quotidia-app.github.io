@@ -18,7 +18,7 @@ jobs:
           grep -qx index.html /tmp/liste.txt || { echo "Liste incomplète, on ne touche à rien"; exit 1; }
           cmp -s /tmp/liste.txt cosylov/app/liste.txt && { echo "Déjà à jour"; exit 0; }
           mkdir -p /tmp/n && cd /tmp/n
-          while read -r f; do case "$f" in *..*|/*) exit 1;; esac; mkdir -p "$(dirname "$f")"; curl -fsS --retry 3 "$U/$f" -o "$f"; done < /tmp/liste.txt
+          while read -r f; do case "$f" in *..*|/*) exit 1;; esac; mkdir -p "$(dirname "$f")"; curl -gfsS --retry 3 "$U/$f" -o "$f"; done < /tmp/liste.txt
           cd "$GITHUB_WORKSPACE"
           # On garde les fichiers de la version précédente : un onglet ouvert en a encore besoin.
           cat cosylov/app/liste.txt 2>/dev/null | sort > /tmp/avant.txt || true
