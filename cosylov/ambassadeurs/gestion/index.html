@@ -50,7 +50,7 @@ async function charger() {
   let d;
   try { d = await rpc('amb_gestion', { p_cle: K }); } catch (e) {
     if (e.refus) { K = null; await charger(); page.append(el('p', { class: 'msg' }, 'Cette clé n’est pas la bonne.')); return; }
-    afficher(page, el('p', { class: 'carte' }, e.absent ? 'La base n’est pas encore prête : il faut d’abord coller le fichier SQL dans Lovable.' : 'Impossible de charger. Vérifie ta connexion et recharge la page.')); return;
+    afficher(page, el('p', { class: 'carte' }, e.absent ? 'La base n’est pas encore prête : demande à Claude de vérifier Supabase.' : 'Impossible de charger. Vérifie ta connexion et recharge la page.')); return;
   }
   memoire.ecrire('amb.gestion', K);
   const c = d.chiffres, retard = c.attente_depuis && Date.now() - new Date(c.attente_depuis) > 36 * 36e5;

@@ -1,6 +1,6 @@
 // Commun aux 3 pages. Tout texte venu d'un utilisateur passe par textContent (jamais innerHTML).
-const URL_BASE = window.AMB_TEST || 'https://c--2e017ad2-7e54-440b-aa70-7b4ca24e52b8-prod.lovable.cloud';
-const PUB = 'sb_publishable_LR76JRiR7bUgZ97zf3cVyQ_tfF4fGfC'; // clé publique, déjà dans l'appli
+const URL_BASE = window.AMB_TEST || 'https://txqbifmeybrzybxovhmj.supabase.co';
+const PUB = 'sb_publishable_EjNOXlXbZ1DsIGOXpcKtYg_ebpEBNbZ'; // clé publique, déjà dans l'appli
 const $ = (s) => document.querySelector(s);
 const memoire = { lire: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, ecrire: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let L = new URLSearchParams(location.search).get('lang') || memoire.lire('amb.langue') || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en');
