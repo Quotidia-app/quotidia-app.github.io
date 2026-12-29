@@ -13,6 +13,10 @@ async function rpc(f, corps) {
   if (!r.ok) throw Object.assign(new Error(x.slice(0, 200)), { statut: r.status, refus: /42501/.test(x), absent: r.status === 404 });
   return x ? JSON.parse(x) : null;
 }
+/** Fonction serveur des versements (identité, compte bancaire). Pas encore branchée = null. */
+async function versements(corps) {
+  try { const r = await fetch(`${URL_BASE}/functions/v1/versements`, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return await r.json(); } catch { return null; }
+}
 /** el('p', { class: 'doux' }, 'texte', enfant…) */
 function el(nom, attrs, ...enfants) {
   const e = document.createElement(nom);
